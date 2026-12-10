@@ -675,7 +675,7 @@ export function App() {
                 Tours &amp; Travels
               </p>
               <p className="font-mono text-[11px] text-amber-400 mt-0.5">
-                ADMIN &amp; DISPATCH · :5174
+                ADMIN &amp; DISPATCH
               </p>
             </div>
             <span className="inline-flex lg:hidden items-center gap-1.5 text-[11px] font-mono text-emerald-400">
@@ -741,10 +741,10 @@ export function App() {
               type="button"
               onClick={() => void syncAllFromServer()}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
-              title="Refresh all data from shared dispatch server"
+              title="Refresh data"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{syncOnline ? 'Live Sync' : 'Local Mode'}</span>
+              <span>{syncOnline ? 'Refresh' : 'Sync'}</span>
             </button>
             <button
               type="button"
