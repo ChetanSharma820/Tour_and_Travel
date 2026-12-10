@@ -316,17 +316,16 @@ export function App() {
 
   const fetchEnquiriesOnly = useCallback(async () => {
     if (!isSupabaseConfigured || document.hidden) return;
+    // Never overwrite inputs while Admin is typing or a debounced save is pending
+    const activeTag = document.activeElement?.tagName;
+    const isEditingField =
+      activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+    if (isEditingField || editingEnquiryId || Object.keys(patchTimersRef.current).length > 0) {
+      return;
+    }
     try {
       const data = await db.listEnquiries();
-      setEnquiries((prev) =>
-        editingEnquiryId
-          ? data.map((item) =>
-              item.id === editingEnquiryId
-                ? prev.find((p) => p.id === editingEnquiryId) || item
-                : item
-            )
-          : data
-      );
+      setEnquiries(data);
       setSyncOnline(true);
     } catch {
       setSyncOnline(false);
@@ -335,20 +334,18 @@ export function App() {
 
   useEffect(() => {
     void syncAllFromServer();
+    // Auto-sync only incoming customer enquiries; Admin-owned tabs (Settings, Fleet, Drivers, Packages)
+    // are never overwritten while editing and can be refreshed anytime via the Refresh button.
     const fastTimer = window.setInterval(() => {
       void fetchEnquiriesOnly();
-    }, 1500);
-    const fullTimer = window.setInterval(() => {
-      if (!document.hidden) void syncAllFromServer();
-    }, 4000);
+    }, 2000);
     const onVisible = () => {
-      if (!document.hidden) void syncAllFromServer();
+      if (!document.hidden) void fetchEnquiriesOnly();
     };
     window.addEventListener('focus', onVisible);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.clearInterval(fastTimer);
-      window.clearInterval(fullTimer);
       window.removeEventListener('focus', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
     };
