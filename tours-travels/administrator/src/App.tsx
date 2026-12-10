@@ -314,42 +314,9 @@ export function App() {
     }
   }, [editingEnquiryId, editingTripLogId]);
 
-  const fetchEnquiriesOnly = useCallback(async () => {
-    if (!isSupabaseConfigured || document.hidden) return;
-    // Never overwrite inputs while Admin is typing or a debounced save is pending
-    const activeTag = document.activeElement?.tagName;
-    const isEditingField =
-      activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-    if (isEditingField || editingEnquiryId || Object.keys(patchTimersRef.current).length > 0) {
-      return;
-    }
-    try {
-      const data = await db.listEnquiries();
-      setEnquiries(data);
-      setSyncOnline(true);
-    } catch {
-      setSyncOnline(false);
-    }
-  }, [editingEnquiryId]);
-
   useEffect(() => {
     void syncAllFromServer();
-    // Auto-sync only incoming customer enquiries; Admin-owned tabs (Settings, Fleet, Drivers, Packages)
-    // are never overwritten while editing and can be refreshed anytime via the Refresh button.
-    const fastTimer = window.setInterval(() => {
-      void fetchEnquiriesOnly();
-    }, 2000);
-    const onVisible = () => {
-      if (!document.hidden) void fetchEnquiriesOnly();
-    };
-    window.addEventListener('focus', onVisible);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearInterval(fastTimer);
-      window.removeEventListener('focus', onVisible);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [syncAllFromServer, fetchEnquiriesOnly]);
+  }, [syncAllFromServer]);
 
   useEffect(() => {
     window.localStorage.setItem('surya_admin_enquiries_v1', JSON.stringify(enquiries));
