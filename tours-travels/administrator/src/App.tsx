@@ -673,7 +673,22 @@ export function App() {
 
   const handleSaveSettings = (e: FormEvent) => {
     e.preventDefault();
-    if (isSupabaseConfigured) void db.saveSettings(settings).catch(() => {});
+    const normalized: AdminSettings = {
+      ...settings,
+      minOutstationKmPerDay: Number(settings.minOutstationKmPerDay) || 250,
+      bookingAdvancePercent:
+        String(settings.bookingAdvancePercent) === '' ? 0 : Number(settings.bookingAdvancePercent),
+      airportWaitBufferMin:
+        String(settings.airportWaitBufferMin) === '' ? 0 : Number(settings.airportWaitBufferMin),
+      freeCancellationHours:
+        String(settings.freeCancellationHours) === '' ? 0 : Number(settings.freeCancellationHours),
+      defaultOutstationKm: Number(settings.defaultOutstationKm) || 280,
+      airportTransferPercent: Number(settings.airportTransferPercent) || 58,
+      tourPackageKm: Number(settings.tourPackageKm) || 750,
+      tourPackageDays: Number(settings.tourPackageDays) || 3,
+    };
+    setSettings(normalized);
+    if (isSupabaseConfigured) void db.saveSettings(normalized).catch(() => {});
     setSettingsSaved(true);
     setTimeout(() => setSettingsSaved(false), 2000);
   };
@@ -2793,7 +2808,10 @@ export function App() {
                     onChange={(e) =>
                       setSettings({
                         ...settings,
-                        minOutstationKmPerDay: Number(e.target.value) || 250,
+                        minOutstationKmPerDay:
+                          e.target.value === ''
+                            ? ('' as unknown as number)
+                            : Number(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2809,7 +2827,10 @@ export function App() {
                     onChange={(e) =>
                       setSettings({
                         ...settings,
-                        bookingAdvancePercent: Number(e.target.value) || 20,
+                        bookingAdvancePercent:
+                          e.target.value === ''
+                            ? ('' as unknown as number)
+                            : Number(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2825,7 +2846,10 @@ export function App() {
                     onChange={(e) =>
                       setSettings({
                         ...settings,
-                        airportWaitBufferMin: Number(e.target.value) || 45,
+                        airportWaitBufferMin:
+                          e.target.value === ''
+                            ? ('' as unknown as number)
+                            : Number(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2841,7 +2865,10 @@ export function App() {
                     onChange={(e) =>
                       setSettings({
                         ...settings,
-                        freeCancellationHours: Number(e.target.value) || 24,
+                        freeCancellationHours:
+                          e.target.value === ''
+                            ? ('' as unknown as number)
+                            : Number(e.target.value),
                       })
                     }
                     className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2869,7 +2896,10 @@ export function App() {
                       onChange={(e) =>
                         setSettings({
                           ...settings,
-                          defaultOutstationKm: Number(e.target.value) || 280,
+                          defaultOutstationKm:
+                            e.target.value === ''
+                              ? ('' as unknown as number)
+                              : Number(e.target.value),
                         })
                       }
                       className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2885,7 +2915,10 @@ export function App() {
                       onChange={(e) =>
                         setSettings({
                           ...settings,
-                          airportTransferPercent: Number(e.target.value) || 58,
+                          airportTransferPercent:
+                            e.target.value === ''
+                              ? ('' as unknown as number)
+                              : Number(e.target.value),
                         })
                       }
                       className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2901,7 +2934,10 @@ export function App() {
                       onChange={(e) =>
                         setSettings({
                           ...settings,
-                          tourPackageKm: Number(e.target.value) || 750,
+                          tourPackageKm:
+                            e.target.value === ''
+                              ? ('' as unknown as number)
+                              : Number(e.target.value),
                         })
                       }
                       className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
@@ -2917,7 +2953,10 @@ export function App() {
                       onChange={(e) =>
                         setSettings({
                           ...settings,
-                          tourPackageDays: Number(e.target.value) || 3,
+                          tourPackageDays:
+                            e.target.value === ''
+                              ? ('' as unknown as number)
+                              : Number(e.target.value),
                         })
                       }
                       className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
