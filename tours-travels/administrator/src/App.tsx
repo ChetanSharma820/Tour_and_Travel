@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   CalendarCheck,
@@ -255,6 +255,23 @@ export function App() {
   const [pkgSummary, setPkgSummary] = useState('');
   const [pkgImage, setPkgImage] = useState('');
 
+  const patchTimersRef = useRef<Record<string, number>>({});
+
+  const queuePatch = useCallback((key: string, fn: () => Promise<unknown>, immediate = false) => {
+    if (!isSupabaseConfigured) return;
+    if (patchTimersRef.current[key]) {
+      window.clearTimeout(patchTimersRef.current[key]);
+    }
+    if (immediate) {
+      void fn().catch(() => {});
+      return;
+    }
+    patchTimersRef.current[key] = window.setTimeout(() => {
+      delete patchTimersRef.current[key];
+      void fn().catch(() => {});
+    }, 250);
+  }, []);
+
   const syncAllFromServer = useCallback(async () => {
     if (!isSupabaseConfigured) return;
     setIsSyncing(true);
@@ -267,10 +284,26 @@ export function App() {
         db.listPackages(),
         db.getSettings(),
       ]);
-      setEnquiries(enqData);
+      setEnquiries((prev) =>
+        editingEnquiryId
+          ? enqData.map((item) =>
+              item.id === editingEnquiryId
+                ? prev.find((p) => p.id === editingEnquiryId) || item
+                : item
+            )
+          : enqData
+      );
       setDrivers(drvData);
       setFleet(fltData);
-      setTripLogs(logData);
+      setTripLogs((prev) =>
+        editingTripLogId
+          ? logData.map((item) =>
+              item.id === editingTripLogId
+                ? prev.find((p) => p.id === editingTripLogId) || item
+                : item
+            )
+          : logData
+      );
       setPackages(pkgData);
       if (setData && setData.dispatchPhone) setSettings(setData);
       setSyncOnline(true);
@@ -279,25 +312,46 @@ export function App() {
     } finally {
       setIsSyncing(false);
     }
-  }, []);
+  }, [editingEnquiryId, editingTripLogId]);
 
   const fetchEnquiriesOnly = useCallback(async () => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || document.hidden) return;
     try {
       const data = await db.listEnquiries();
-      setEnquiries(data);
+      setEnquiries((prev) =>
+        editingEnquiryId
+          ? data.map((item) =>
+              item.id === editingEnquiryId
+                ? prev.find((p) => p.id === editingEnquiryId) || item
+                : item
+            )
+          : data
+      );
       setSyncOnline(true);
     } catch {
       setSyncOnline(false);
     }
-  }, []);
+  }, [editingEnquiryId]);
 
   useEffect(() => {
     void syncAllFromServer();
-    const timer = window.setInterval(() => {
+    const fastTimer = window.setInterval(() => {
       void fetchEnquiriesOnly();
+    }, 1500);
+    const fullTimer = window.setInterval(() => {
+      if (!document.hidden) void syncAllFromServer();
     }, 4000);
-    return () => window.clearInterval(timer);
+    const onVisible = () => {
+      if (!document.hidden) void syncAllFromServer();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(fastTimer);
+      window.clearInterval(fullTimer);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [syncAllFromServer, fetchEnquiriesOnly]);
 
   useEffect(() => {
@@ -405,7 +459,8 @@ export function App() {
   // Enquiry Handlers
   const handleUpdateEnquiry = (id: string, patch: Partial<AdminEnquiry>) => {
     setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
-    if (isSupabaseConfigured) void db.updateEnquiry(id, patch).catch(() => {});
+    const immediate = 'status' in patch || 'vehicleReg' in patch;
+    queuePatch(`enq-${id}`, () => db.updateEnquiry(id, patch), immediate);
   };
 
   // Assigning a Car automatically links its registered Driver + Driver Phone!
@@ -514,7 +569,8 @@ export function App() {
 
   const handleUpdateTripLog = (id: string, patch: Partial<CarTripLog>) => {
     setTripLogs((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
-    if (isSupabaseConfigured) void db.updateTripLog(id, patch).catch(() => {});
+    const immediate = 'paymentStatus' in patch;
+    queuePatch(`log-${id}`, () => db.updateTripLog(id, patch), immediate);
   };
 
   const handleDeleteTripLog = (id: string) => {
@@ -546,7 +602,9 @@ export function App() {
 
   const handleUpdateDriver = (id: string, patch: Partial<AdminDriver>) => {
     setDrivers((prev) => prev.map((d) => (d.id === id ? { ...d, ...patch } : d)));
-    if (isSupabaseConfigured) void db.updateDriver(id, patch).catch(() => {});
+    const immediate =
+      'status' in patch || 'policeVerified' in patch || 'hillCertified' in patch;
+    queuePatch(`drv-${id}`, () => db.updateDriver(id, patch), immediate);
   };
 
   const handleDeleteDriver = (id: string) => {
@@ -597,7 +655,8 @@ export function App() {
 
   const handleUpdateVehicle = (id: string, patch: Partial<AdminVehicle>) => {
     setFleet((prev) => prev.map((v) => (v.id === id ? { ...v, ...patch } : v)));
-    if (isSupabaseConfigured) void db.updateVehicle(id, patch).catch(() => {});
+    const immediate = 'status' in patch || 'assignedDriverId' in patch;
+    queuePatch(`car-${id}`, () => db.updateVehicle(id, patch), immediate);
   };
 
   const handleDeleteVehicle = (id: string) => {
@@ -639,7 +698,8 @@ export function App() {
 
   const handleUpdatePackage = (id: string, patch: Partial<AdminPackage>) => {
     setPackages((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-    if (isSupabaseConfigured) void db.updatePackage(id, patch).catch(() => {});
+    const immediate = 'active' in patch || 'vehicleClass' in patch || 'image' in patch;
+    queuePatch(`pkg-${id}`, () => db.updatePackage(id, patch), immediate);
   };
 
   const handleDeletePackage = (id: string) => {

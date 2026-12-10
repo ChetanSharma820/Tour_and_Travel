@@ -100,93 +100,104 @@ export function App() {
     }
   }, [savedEnquiries]);
 
-  // Sync live packages & fleet directly from Supabase DB
+  // Sync live packages & fleet directly from Supabase DB in real time
   useEffect(() => {
     if (!isSupabaseConfigured) return;
+    let lastPkgHash = '';
+    let lastFleetHash = '';
     const syncCatalog = async () => {
+      if (document.hidden) return;
       try {
         const [remotePkgs, remoteFleet] = await Promise.all([
           fetchActivePackagesFromDb(),
           fetchFleetFromDb(),
         ]);
-        const merged = remotePkgs
-          .filter((p) => p.active !== false)
-          .map((p): TourPackage => {
-            const base = TOUR_PACKAGES.find((t) => t.id === p.id);
-            if (base) {
+        const pkgHash = JSON.stringify(remotePkgs);
+        if (pkgHash !== lastPkgHash) {
+          lastPkgHash = pkgHash;
+          const merged = remotePkgs
+            .filter((p) => p.active !== false)
+            .map((p): TourPackage => {
+              const base = TOUR_PACKAGES.find((t) => t.id === p.id);
+              if (base) {
+                return {
+                  ...base,
+                  title: p.title || base.title,
+                  region: p.region || base.region,
+                  category: (p.category as TourPackage['category']) || base.category,
+                  duration: p.duration || base.duration,
+                  startingPrice:
+                    typeof p.startingPrice === 'number' ? p.startingPrice : base.startingPrice,
+                  vehicleClass: p.vehicleClass ?? base.vehicleClass,
+                  summary: p.summary || base.summary,
+                  image: p.image && p.image.trim() ? p.image : base.image,
+                };
+              }
+              const stops =
+                Array.isArray(p.routeStops) && p.routeStops.length > 0
+                  ? p.routeStops
+                  : (p.region || 'Jaipur · Agra')
+                      .split(/[·,->]/)
+                      .map((s) => s.trim())
+                      .filter(Boolean);
               return {
-                ...base,
-                title: p.title || base.title,
-                region: p.region || base.region,
-                category: (p.category as TourPackage['category']) || base.category,
-                duration: p.duration || base.duration,
-                startingPrice:
-                  typeof p.startingPrice === 'number' ? p.startingPrice : base.startingPrice,
-                vehicleClass: p.vehicleClass ?? base.vehicleClass,
-                summary: p.summary || base.summary,
-                image: p.image && p.image.trim() ? p.image : base.image,
+                id: p.id || `pkg-${Date.now()}`,
+                title: p.title || 'Custom India Tour',
+                region: p.region || 'Jaipur · Agra',
+                category: (p.category as TourPackage['category']) || 'Heritage',
+                duration: p.duration || '4 Days / 3 Nights',
+                nights: 3,
+                days: 4,
+                startingPrice: Number(p.startingPrice) || 12000,
+                vehicleClass: p.vehicleClass || '',
+                routeStops: stops.length >= 2 ? stops : ['Jaipur', 'Custom Circuit'],
+                image: p.image && p.image.trim() ? p.image : undefined,
+                imageAlt: `Route map for ${p.title || 'Custom India Tour'}`,
+                summary:
+                  p.summary ||
+                  `Private AC road journey covering ${p.region || 'India'} with verified chauffeurs.`,
+                inclusions: [
+                  'Private air-conditioned vehicle with fuel, tolls & driver allowance',
+                  'Verified stays with daily breakfast',
+                  'Flexible sightseeing & airport/station transfers',
+                ],
+                exclusions: ['Monument entry tickets', 'Personal expenses & lunches'],
+                itinerary: stops.map((stop, i) => ({
+                  day: i + 1,
+                  title: `Explore ${stop}`,
+                  summary: `Private sightseeing and comfortable hotel stay in ${stop}.`,
+                })),
               };
-            }
-            const stops =
-              Array.isArray(p.routeStops) && p.routeStops.length > 0
-                ? p.routeStops
-                : (p.region || 'Jaipur · Agra')
-                    .split(/[·,->]/)
-                    .map((s) => s.trim())
-                    .filter(Boolean);
+            });
+          setLivePackages(merged);
+        }
+
+        const fleetHash = JSON.stringify(remoteFleet);
+        if (fleetHash !== lastFleetHash) {
+          lastFleetHash = fleetHash;
+          const mapped: FleetVehicle[] = remoteFleet.map((v) => {
+            const base = FLEET_VEHICLES.find((f) => f.id === v.id);
             return {
-              id: p.id || `pkg-${Date.now()}`,
-              title: p.title || 'Custom India Tour',
-              region: p.region || 'Jaipur · Agra',
-              category: (p.category as TourPackage['category']) || 'Heritage',
-              duration: p.duration || '4 Days / 3 Nights',
-              nights: 3,
-              days: 4,
-              startingPrice: Number(p.startingPrice) || 12000,
-              vehicleClass: p.vehicleClass || '',
-              routeStops: stops.length >= 2 ? stops : ['Jaipur', 'Custom Circuit'],
-              image: p.image && p.image.trim() ? p.image : undefined,
-              imageAlt: `Route map for ${p.title || 'Custom India Tour'}`,
-              summary:
-                p.summary ||
-                `Private AC road journey covering ${p.region || 'India'} with verified chauffeurs.`,
-              inclusions: [
-                'Private air-conditioned vehicle with fuel, tolls & driver allowance',
-                'Verified stays with daily breakfast',
-                'Flexible sightseeing & airport/station transfers',
-              ],
-              exclusions: ['Monument entry tickets', 'Personal expenses & lunches'],
-              itinerary: stops.map((stop, i) => ({
-                day: i + 1,
-                title: `Explore ${stop}`,
-                summary: `Private sightseeing and comfortable hotel stay in ${stop}.`,
-              })),
+              id: v.id || `car-${Date.now()}`,
+              name: v.name || base?.name || 'Touring Vehicle',
+              category: (v.category as FleetVehicle['category']) || base?.category || 'SUVs & MUVs',
+              seats: v.seats || base?.seats || '6+1 Passengers',
+              luggage: v.luggage || base?.luggage || '4 Large Bags',
+              ratePerKm: Number(v.ratePerKm) || base?.ratePerKm || 15,
+              localPackage8Hr: Number(v.localPackage8Hr) || base?.localPackage8Hr || 2500,
+              localPackageLabel: v.localPackageLabel || 'Local 8 hr / 80 km',
+              driverAllowancePerDay:
+                Number(v.driverAllowancePerDay) || base?.driverAllowancePerDay || 350,
+              idealFor:
+                v.idealFor ||
+                base?.idealFor ||
+                'Outstation highway tours, family trips & airport transfers',
+              features: v.features || base?.features || ['AC', 'GPS Tracked', 'Clean Cabin'],
+              silhouetteType: v.silhouetteType || base?.silhouetteType || 'suv',
             };
           });
-        setLivePackages(merged);
-
-        const mapped: FleetVehicle[] = remoteFleet.map((v) => {
-          const base = FLEET_VEHICLES.find((f) => f.id === v.id);
-          return {
-            id: v.id || `car-${Date.now()}`,
-            name: v.name || base?.name || 'Touring Vehicle',
-            category: (v.category as FleetVehicle['category']) || base?.category || 'SUVs & MUVs',
-            seats: v.seats || base?.seats || '6+1 Passengers',
-            luggage: v.luggage || base?.luggage || '4 Large Bags',
-            ratePerKm: Number(v.ratePerKm) || base?.ratePerKm || 15,
-            localPackage8Hr: Number(v.localPackage8Hr) || base?.localPackage8Hr || 2500,
-            localPackageLabel: v.localPackageLabel || 'Local 8 hr / 80 km',
-            driverAllowancePerDay:
-              Number(v.driverAllowancePerDay) || base?.driverAllowancePerDay || 350,
-            idealFor:
-              v.idealFor ||
-              base?.idealFor ||
-              'Outstation highway tours, family trips & airport transfers',
-            features: v.features || base?.features || ['AC', 'GPS Tracked', 'Clean Cabin'],
-            silhouetteType: v.silhouetteType || base?.silhouetteType || 'suv',
-          };
-        });
-        setLiveFleet(mapped);
+          setLiveFleet(mapped);
+        }
       } catch {
         // Fallback to static defaults if Supabase is unreachable
       }
@@ -194,8 +205,17 @@ export function App() {
     void syncCatalog();
     const id = window.setInterval(() => {
       void syncCatalog();
-    }, 8000);
-    return () => window.clearInterval(id);
+    }, 2500);
+    const onVisible = () => {
+      if (!document.hidden) void syncCatalog();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   const filteredPackages = useMemo(
