@@ -68,8 +68,12 @@ function loadSavedEnquiries(): SavedEnquiry[] {
 export function App() {
   const [pkgFilter, setPkgFilter] = useState<PackageCategory>('All');
   const [fleetFilter, setFleetFilter] = useState<FleetCategory>('All');
-  const [livePackages, setLivePackages] = useState<TourPackage[]>(TOUR_PACKAGES);
-  const [liveFleet, setLiveFleet] = useState<FleetVehicle[]>(FLEET_VEHICLES);
+  const [livePackages, setLivePackages] = useState<TourPackage[]>(() =>
+    isSupabaseConfigured ? [] : TOUR_PACKAGES
+  );
+  const [liveFleet, setLiveFleet] = useState<FleetVehicle[]>(() =>
+    isSupabaseConfigured ? [] : FLEET_VEHICLES
+  );
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);

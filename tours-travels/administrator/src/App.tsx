@@ -22,14 +22,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import {
-  INITIAL_DRIVERS,
-  INITIAL_ENQUIRIES,
-  INITIAL_FLEET,
-  INITIAL_PACKAGES,
-  INITIAL_SETTINGS,
-  INITIAL_TRIP_LOGS,
-} from './data/adminData';
+import { INITIAL_SETTINGS } from './data/adminData';
 import { db, isSupabaseConfigured } from './lib/supabaseDb';
 import type {
   AdminDriver,
@@ -175,19 +168,19 @@ function buildWhatsAppMessage(item: AdminEnquiry, dispatchPhone: string): string
 export function App() {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>(() =>
-    loadState('surya_admin_enquiries_v1', INITIAL_ENQUIRIES)
+    isSupabaseConfigured ? [] : loadState('surya_admin_enquiries_v1', [])
   );
   const [drivers, setDrivers] = useState<AdminDriver[]>(() =>
-    loadState('surya_admin_drivers_v1', INITIAL_DRIVERS)
+    isSupabaseConfigured ? [] : loadState('surya_admin_drivers_v1', [])
   );
   const [fleet, setFleet] = useState<AdminVehicle[]>(() =>
-    loadState('surya_admin_fleet_v1', INITIAL_FLEET)
+    isSupabaseConfigured ? [] : loadState('surya_admin_fleet_v1', [])
   );
   const [tripLogs, setTripLogs] = useState<CarTripLog[]>(() =>
-    loadState('surya_admin_trip_logs_v1', INITIAL_TRIP_LOGS)
+    isSupabaseConfigured ? [] : loadState('surya_admin_trip_logs_v1', [])
   );
   const [packages, setPackages] = useState<AdminPackage[]>(() =>
-    loadState('surya_admin_packages_v1', INITIAL_PACKAGES)
+    isSupabaseConfigured ? [] : loadState('surya_admin_packages_v1', [])
   );
   const [settings, setSettings] = useState<AdminSettings>(() =>
     loadState('surya_admin_settings_v1', INITIAL_SETTINGS)
