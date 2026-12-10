@@ -16,6 +16,7 @@ import { SafeImage } from './components/SafeImage';
 import { VehicleSilhouette } from './components/VehicleSilhouette';
 import {
   fetchActivePackagesFromDb,
+  fetchFareRulesFromDb,
   fetchFleetFromDb,
   insertEnquiryToDb,
   isSupabaseConfigured,
@@ -45,6 +46,7 @@ import {
 } from './data/travelData';
 import type {
   BookingDraft,
+  FareRules,
   FleetCategory,
   FleetVehicle,
   PackageCategory,
@@ -74,6 +76,7 @@ export function App() {
   const [liveFleet, setLiveFleet] = useState<FleetVehicle[]>(() =>
     isSupabaseConfigured ? [] : FLEET_VEHICLES
   );
+  const [fareRules, setFareRules] = useState<FareRules | undefined>(undefined);
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
@@ -108,10 +111,16 @@ export function App() {
     const syncCatalog = async () => {
       if (document.hidden) return;
       try {
-        const [remotePkgs, remoteFleet] = await Promise.all([
+        const [remotePkgs, remoteFleet, remoteRules] = await Promise.all([
           fetchActivePackagesFromDb(),
           fetchFleetFromDb(),
+          fetchFareRulesFromDb(),
         ]);
+        if (remoteRules) {
+          setFareRules((prev) =>
+            JSON.stringify(prev) === JSON.stringify(remoteRules) ? prev : remoteRules
+          );
+        }
         const pkgHash = JSON.stringify(remotePkgs);
         if (pkgHash !== lastPkgHash) {
           lastPkgHash = pkgHash;
@@ -395,6 +404,7 @@ export function App() {
         <div className="animate-fade-up" style={{ animationDelay: '160ms' }}>
           <FareEstimator
             vehicles={liveFleet}
+            fareRules={fareRules}
             onProceedWithEstimate={handleProceedWithEstimate}
           />
         </div>

@@ -323,6 +323,10 @@ export const db = {
       bookingAdvancePercent: Number(r.booking_advance_percent) || 20,
       airportWaitBufferMin: Number(r.airport_wait_buffer_min) || 45,
       freeCancellationHours: Number(r.free_cancellation_hours) || 24,
+      defaultOutstationKm: Number(r.default_outstation_km) || 280,
+      airportTransferPercent: Number(r.airport_transfer_percent) || 58,
+      tourPackageKm: Number(r.tour_package_km) || 750,
+      tourPackageDays: Number(r.tour_package_days) || 3,
     };
   },
   saveSettings: async (s: AdminSettings) =>
@@ -337,6 +341,10 @@ export const db = {
         booking_advance_percent: s.bookingAdvancePercent,
         airport_wait_buffer_min: s.airportWaitBufferMin,
         free_cancellation_hours: s.freeCancellationHours,
+        default_outstation_km: s.defaultOutstationKm,
+        airport_transfer_percent: s.airportTransferPercent,
+        tour_package_km: s.tourPackageKm,
+        tour_package_days: s.tourPackageDays,
       }),
     }),
 };

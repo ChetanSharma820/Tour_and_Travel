@@ -1,4 +1,4 @@
-import type { FleetVehicle, SavedEnquiry, TourPackage } from '../types';
+import type { FareRules, FleetVehicle, SavedEnquiry, TourPackage } from '../types';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || '';
@@ -68,6 +68,20 @@ export async function fetchFleetFromDb(): Promise<Array<Partial<FleetVehicle>>> 
     idealFor: String(r.ideal_for || ''),
     silhouetteType: (r.silhouette_type as FleetVehicle['silhouetteType']) || 'suv',
   }));
+}
+
+export async function fetchFareRulesFromDb(): Promise<FareRules | null> {
+  const rows = await sbFetch<Array<Record<string, unknown>>>('dispatch_settings?id=eq.1&select=*');
+  const r = rows && rows[0];
+  if (!r) return null;
+  return {
+    minOutstationKmPerDay: Number(r.min_outstation_km_per_day) || 250,
+    defaultOutstationKm: Number(r.default_outstation_km) || 280,
+    airportTransferPercent: Number(r.airport_transfer_percent) || 58,
+    tourPackageKm: Number(r.tour_package_km) || 750,
+    tourPackageDays: Number(r.tour_package_days) || 3,
+    airportWaitBufferMin: Number(r.airport_wait_buffer_min) || 45,
+  };
 }
 
 export async function insertEnquiryToDb(enquiry: SavedEnquiry): Promise<void> {

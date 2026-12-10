@@ -1107,7 +1107,7 @@ export function App() {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:w-[340px] shrink-0">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:w-[440px] shrink-0">
                           <div>
                             <label className="block text-[11px] text-slate-500 mb-1">Status</label>
                             <select
@@ -1124,6 +1124,25 @@ export function App() {
                               <option value="Confirmed">Confirmed</option>
                               <option value="Cancelled">Cancelled</option>
                             </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] text-slate-500 mb-1">
+                              Indicative Fare (₹)
+                            </label>
+                            <input
+                              type="number"
+                              placeholder="Set ₹"
+                              value={item.estimatedFare ?? ''}
+                              onChange={(e) =>
+                                handleUpdateEnquiry(item.id, {
+                                  estimatedFare: e.target.value
+                                    ? Number(e.target.value)
+                                    : undefined,
+                                })
+                              }
+                              className="w-full h-9 px-2.5 text-xs font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                            />
                           </div>
 
                           <div>
@@ -2863,6 +2882,83 @@ export function App() {
                     }
                     className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
                   />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Indicative Fare Estimator Rules (Customer Page)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Control how the Customer Instant Fare Estimator calculates Indicative Fare.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      Default Outstation (km)
+                    </label>
+                    <input
+                      type="number"
+                      value={settings.defaultOutstationKm}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          defaultOutstationKm: Number(e.target.value) || 280,
+                        })
+                      }
+                      className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      Airport Rate (% of Local)
+                    </label>
+                    <input
+                      type="number"
+                      value={settings.airportTransferPercent}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          airportTransferPercent: Number(e.target.value) || 58,
+                        })
+                      }
+                      className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      Tour Package (km)
+                    </label>
+                    <input
+                      type="number"
+                      value={settings.tourPackageKm}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          tourPackageKm: Number(e.target.value) || 750,
+                        })
+                      }
+                      className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      Tour Package (Days)
+                    </label>
+                    <input
+                      type="number"
+                      value={settings.tourPackageDays}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          tourPackageDays: Number(e.target.value) || 3,
+                        })
+                      }
+                      className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
                 </div>
               </div>
 

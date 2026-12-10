@@ -124,8 +124,17 @@ CREATE TABLE IF NOT EXISTS dispatch_settings (
   min_outstation_km_per_day INT NOT NULL DEFAULT 250,
   booking_advance_percent INT NOT NULL DEFAULT 20,
   airport_wait_buffer_min INT NOT NULL DEFAULT 45,
-  free_cancellation_hours INT NOT NULL DEFAULT 24
+  free_cancellation_hours INT NOT NULL DEFAULT 24,
+  default_outstation_km INT NOT NULL DEFAULT 280,
+  airport_transfer_percent INT NOT NULL DEFAULT 58,
+  tour_package_km INT NOT NULL DEFAULT 750,
+  tour_package_days INT NOT NULL DEFAULT 3
 );
+
+ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS default_outstation_km INT NOT NULL DEFAULT 280;
+ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS airport_transfer_percent INT NOT NULL DEFAULT 58;
+ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS tour_package_km INT NOT NULL DEFAULT 750;
+ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS tour_package_days INT NOT NULL DEFAULT 3;
 
 -- Ensure API server using publishable/anon key can read & write via PostgREST
 -- (When switching to service_role key in production, you can enable RLS policies)

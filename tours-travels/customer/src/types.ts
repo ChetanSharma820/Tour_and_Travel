@@ -127,3 +127,12 @@ export interface SavedEnquiry {
   estimatedFare?: number;
   notes: string;
 }
+
+export interface FareRules {
+  minOutstationKmPerDay: number;
+  defaultOutstationKm: number;
+  airportTransferPercent: number;
+  tourPackageKm: number;
+  tourPackageDays: number;
+  airportWaitBufferMin: number;
+}

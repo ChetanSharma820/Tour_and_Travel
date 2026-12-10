@@ -113,4 +113,8 @@ export interface AdminSettings {
   bookingAdvancePercent: number;
   airportWaitBufferMin: number;
   freeCancellationHours: number;
+  defaultOutstationKm: number;
+  airportTransferPercent: number;
+  tourPackageKm: number;
+  tourPackageDays: number;
 }

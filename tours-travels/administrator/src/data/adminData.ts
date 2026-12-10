@@ -124,4 +124,8 @@ export const INITIAL_SETTINGS: AdminSettings = {
   bookingAdvancePercent: 20,
   airportWaitBufferMin: 45,
   freeCancellationHours: 24,
+  defaultOutstationKm: 280,
+  airportTransferPercent: 58,
+  tourPackageKm: 750,
+  tourPackageDays: 3,
 };

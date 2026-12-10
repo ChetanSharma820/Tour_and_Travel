@@ -7,7 +7,7 @@ import {
   ROUTE_DISTANCES,
   TRIP_TYPES,
 } from '../data/travelData';
-import type { TripType } from '../types';
+import type { FareRules, TripType } from '../types';
 
 export interface EstimatorResult {
   tripType: TripType;
@@ -23,7 +23,17 @@ export interface EstimatorResult {
 interface FareEstimatorProps {
   onProceedWithEstimate: (estimate: EstimatorResult) => void;
   vehicles?: typeof FLEET_VEHICLES;
+  fareRules?: FareRules;
 }
+
+const DEFAULT_FARE_RULES: FareRules = {
+  minOutstationKmPerDay: 250,
+  defaultOutstationKm: 280,
+  airportTransferPercent: 58,
+  tourPackageKm: 750,
+  tourPackageDays: 3,
+  airportWaitBufferMin: 45,
+};
 
 function getDefaultTomorrow(): string {
   const date = new Date();
@@ -34,6 +44,7 @@ function getDefaultTomorrow(): string {
 export function FareEstimator({
   onProceedWithEstimate,
   vehicles = FLEET_VEHICLES,
+  fareRules = DEFAULT_FARE_RULES,
 }: FareEstimatorProps) {
   const [tripType, setTripType] = useState<TripType>('Outstation');
   const [pickup, setPickup] = useState('Jaipur');
@@ -55,27 +66,31 @@ export function FareEstimator({
 
     if (tripType === 'Airport Transfer') {
       return {
-        amount: Math.round(selectedVehicle.localPackage8Hr * 0.58),
-        detail: 'Fixed terminal transfer · 45 min free waiting',
+        amount: Math.round(
+          selectedVehicle.localPackage8Hr * (fareRules.airportTransferPercent / 100)
+        ),
+        detail: `Fixed terminal transfer · ${fareRules.airportWaitBufferMin} min free waiting`,
       };
     }
 
     if (tripType === 'Local Sightseeing') {
       return {
         amount: selectedVehicle.localPackage8Hr,
-        detail: '8 hrs / 80 km city charter · AC included',
+        detail: `${selectedVehicle.localPackageLabel || '8 hrs / 80 km city charter'} · AC included`,
       };
     }
 
     if (tripType === 'Tour Package') {
       return {
-        amount: selectedVehicle.ratePerKm * 750 + selectedVehicle.driverAllowancePerDay * 3,
-        detail: 'Indicative 3-day private tour vehicle + driver allowance',
+        amount:
+          selectedVehicle.ratePerKm * fareRules.tourPackageKm +
+          selectedVehicle.driverAllowancePerDay * fareRules.tourPackageDays,
+        detail: `Indicative ${fareRules.tourPackageDays}-day private tour vehicle + driver allowance`,
       };
     }
 
-    const baseDistance = route ? route.distanceKm : 280;
-    const billedDistance = Math.max(baseDistance, 250);
+    const baseDistance = route ? route.distanceKm : fareRules.defaultOutstationKm;
+    const billedDistance = Math.max(baseDistance, fareRules.minOutstationKmPerDay);
     const total = billedDistance * selectedVehicle.ratePerKm + selectedVehicle.driverAllowancePerDay;
     const durationNote = route ? ` · ~${route.durationHrs}` : '';
 
@@ -83,7 +98,7 @@ export function FareEstimator({
       amount: total,
       detail: `~${billedDistance} km base + ₹${selectedVehicle.driverAllowancePerDay} driver allowance${durationNote}`,
     };
-  }, [tripType, pickup, destination, selectedVehicle]);
+  }, [tripType, pickup, destination, selectedVehicle, fareRules]);
 
   return (
     <section
