@@ -1,0 +1,127 @@
+import type {
+  AdminDriver,
+  AdminEnquiry,
+  AdminPackage,
+  AdminSettings,
+  AdminVehicle,
+  CarTripLog,
+} from '../types';
+
+export const INITIAL_ENQUIRIES: AdminEnquiry[] = [
+  {
+    id: 'enq-1',
+    reference: 'ST-482910',
+    createdAt: '10 Dec 2026',
+    name: 'Anirudh Kulkarni',
+    phone: '+91 98201 55432',
+    email: 'anirudh.k@finedge.in',
+    tripType: 'Tour Package',
+    pickup: 'Jaipur',
+    destination: 'Royal Rajasthan Heritage Circuit',
+    travelDate: '2026-12-14',
+    vehicleName: 'Toyota Innova Crysta',
+    passengers: 4,
+    estimatedFare: 37000,
+    notes: 'Senior-friendly pace, 4-star heritage stays requested.',
+    status: 'Confirmed',
+    assignedChauffeur: 'Devendra Singh',
+    assignedChauffeurPhone: '+91 98291 10021',
+    vehicleReg: 'RJ-14-TD-4821',
+  },
+];
+
+export const INITIAL_DRIVERS: AdminDriver[] = [
+  {
+    id: 'drv-1',
+    name: 'Devendra Singh',
+    phone: '+91 98291 10021',
+    licenseNo: 'RJ14-20160048291',
+    experienceYears: 10,
+    policeVerified: true,
+    hillCertified: true,
+    status: 'On Duty',
+  },
+  {
+    id: 'drv-2',
+    name: 'Vikram Shekhawat',
+    phone: '+91 98291 10045',
+    licenseNo: 'RJ14-20180091234',
+    experienceYears: 8,
+    policeVerified: true,
+    hillCertified: false,
+    status: 'Available',
+  },
+];
+
+export const INITIAL_FLEET: AdminVehicle[] = [
+  {
+    id: 'innova-crysta',
+    name: 'Toyota Innova Crysta',
+    category: 'SUVs & MUVs',
+    regNumber: 'RJ-14-TD-4821',
+    assignedDriverId: 'drv-1',
+    seats: '6+1 / 7+1 Passengers',
+    luggage: '4 Large + 2 Cabin Bags',
+    idealFor: 'Family outstation tours, senior citizens & executive highway travel',
+    silhouetteType: 'suv',
+    fuelType: 'Diesel',
+    odometerKm: 64280,
+    permitExpiry: '2027-08-15',
+    ratePerKm: 19,
+    localPackage8Hr: 3200,
+    driverAllowancePerDay: 400,
+    status: 'On Trip',
+  },
+];
+
+export const INITIAL_TRIP_LOGS: CarTripLog[] = [
+  {
+    id: 'log-1',
+    bookingRef: 'ST-482105',
+    vehicleId: 'innova-crysta',
+    vehicleName: 'Toyota Innova Crysta',
+    vehicleReg: 'RJ-14-TD-4821',
+    driverId: 'drv-1',
+    driverName: 'Devendra Singh',
+    route: 'Jaipur → Agra → Jaipur',
+    departureDate: '2026-12-08',
+    departureTime: '06:30',
+    startKm: 63770,
+    returnDate: '2026-12-09',
+    returnTime: '21:15',
+    endKm: 64280,
+    tollAmount: 1180,
+    driverAllowance: 800,
+    fuelOrOtherExpense: 3200,
+    totalBillAmount: 11670,
+    paymentStatus: 'Paid',
+    remarks: 'FASTag tolls verified; customer paid via UPI.',
+  },
+];
+
+export const INITIAL_PACKAGES: AdminPackage[] = [
+  {
+    id: 'royal-rajasthan-circuit',
+    title: 'Royal Rajasthan Heritage Circuit',
+    region: 'Jaipur · Jodhpur · Udaipur',
+    category: 'Heritage',
+    duration: '6 Days / 5 Nights',
+    startingPrice: 18500,
+    vehicleClass: 'Private AC Innova Crysta',
+    summary:
+      'Explore Rajputana hill forts, lakeside havelis, and artisanal bazaars at an unhurried family pace with an experienced Rajasthan highway chauffeur.',
+    routeStops: ['Jaipur', 'Pushkar', 'Jodhpur', 'Udaipur'],
+    active: true,
+  },
+];
+
+export const INITIAL_SETTINGS: AdminSettings = {
+  dispatchPhone: '+91 98290 44120',
+  dispatchEmail: 'bookings@toursindia.com',
+  jaipurOffice: '214 Panch Batti, M.I. Road, Jaipur 302001',
+  delhiOffice: 'Mahipalpur / Aerocity, New Delhi',
+  minOutstationKmPerDay: 250,
+  bookingAdvancePercent: 20,
+  airportWaitBufferMin: 45,
+  freeCancellationHours: 24,
+};

@@ -1,0 +1,116 @@
+export type AdminTab =
+  | 'overview'
+  | 'enquiries'
+  | 'tripLogs'
+  | 'drivers'
+  | 'fleet'
+  | 'packages'
+  | 'settings';
+
+export type EnquiryStatus = 'New' | 'Quoted' | 'Confirmed' | 'Cancelled';
+
+export type VehicleStatus = 'Available' | 'On Trip' | 'Maintenance';
+
+export type DriverStatus = 'Available' | 'On Duty' | 'On Leave';
+
+export type TripPaymentStatus = 'Pending' | 'Partial' | 'Paid';
+
+export interface AdminEnquiry {
+  id: string;
+  reference: string;
+  createdAt: string;
+  name: string;
+  phone: string;
+  email: string;
+  tripType: string;
+  pickup: string;
+  destination: string;
+  travelDate: string;
+  vehicleName: string;
+  passengers: number;
+  estimatedFare?: number;
+  notes: string;
+  status: EnquiryStatus;
+  assignedChauffeur: string;
+  assignedChauffeurPhone: string;
+  vehicleReg: string;
+}
+
+export interface AdminDriver {
+  id: string;
+  name: string;
+  phone: string;
+  licenseNo: string;
+  experienceYears: number;
+  policeVerified: boolean;
+  hillCertified: boolean;
+  status: DriverStatus;
+}
+
+export interface AdminVehicle {
+  id: string;
+  name: string;
+  category: 'Sedans' | 'SUVs & MUVs' | 'Tempo Travellers' | 'Coaches';
+  regNumber: string;
+  assignedDriverId: string | null;
+  seats: string;
+  luggage: string;
+  idealFor: string;
+  silhouetteType: 'sedan' | 'suv' | 'van' | 'coach';
+  fuelType: string;
+  odometerKm: number;
+  permitExpiry: string;
+  ratePerKm: number;
+  localPackage8Hr: number;
+  localPackageLabel?: string;
+  driverAllowancePerDay: number;
+  status: VehicleStatus;
+}
+
+export interface CarTripLog {
+  id: string;
+  bookingRef: string;
+  vehicleId?: string;
+  vehicleName: string;
+  vehicleReg: string;
+  driverId?: string;
+  driverName: string;
+  route: string;
+  departureDate: string;
+  departureTime: string;
+  startKm: number;
+  returnDate: string;
+  returnTime: string;
+  endKm: number;
+  tollAmount: number;
+  driverAllowance: number;
+  fuelOrOtherExpense: number;
+  totalBillAmount: number;
+  paymentStatus: TripPaymentStatus;
+  remarks: string;
+}
+
+export interface AdminPackage {
+  id: string;
+  title: string;
+  region: string;
+  category: 'Heritage' | 'Mountains' | 'Pilgrimage' | 'Weekend';
+  duration: string;
+  startingPrice: number;
+  vehicleClass: string;
+  summary: string;
+  image?: string;
+  routeStops: string[];
+  active: boolean;
+}
+
+export interface AdminSettings {
+  dispatchPhone: string;
+  dispatchEmail: string;
+  jaipurOffice: string;
+  delhiOffice: string;
+  minOutstationKmPerDay: number;
+  bookingAdvancePercent: number;
+  airportWaitBufferMin: number;
+  freeCancellationHours: number;
+}

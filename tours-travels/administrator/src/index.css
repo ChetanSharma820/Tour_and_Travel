@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f8f9fa;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  :is(button, a, input, select, textarea):focus-visible {
+    outline-offset: 2px;
+    outline: 2px solid #b45309;
+  }
+}

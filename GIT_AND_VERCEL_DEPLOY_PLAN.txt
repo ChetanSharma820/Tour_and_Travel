@@ -1,0 +1,71 @@
+================================================================================
+GIT REPO & VERCEL DEPLOYMENT PLAN (CUSTOMER + ADMIN -> DIRECT SUPABASE)
+================================================================================
+
+ARCHITECTURE:
+- No separate Node.js server needed!
+- `surya-travels/customer`       -> Vercel Project 1 (Direct Supabase REST)
+- `surya-travels/administrator`  -> Vercel Project 2 (Direct Supabase REST)
+- `surya-travels/db`             -> SQL scripts (run once in Supabase SQL Editor)
+
+--------------------------------------------------------------------------------
+1. WHY 1 SINGLE GITHUB REPO IS BEST
+--------------------------------------------------------------------------------
+- Push `surya-travels/` to 1 GitHub repository, and deploy 2 separate Vercel
+  projects from it using "Root Directory":
+    * Vercel Project 1 (Customer Site) -> Root Directory: surya-travels/customer
+      Live URL: https://tours-travels.vercel.app
+    * Vercel Project 2 (Admin Console) -> Root Directory: surya-travels/administrator
+      Live URL: https://tours-admin.vercel.app
+
+--------------------------------------------------------------------------------
+2. SECURITY BEFORE GIT PUSH (.gitignore)
+--------------------------------------------------------------------------------
+Add in `surya-travels/.gitignore`:
+  node_modules/
+  dist/
+  .env
+  .env.*
+  !.env.example
+
+--------------------------------------------------------------------------------
+3. STEP-BY-STEP GIT PUSH COMMANDS
+--------------------------------------------------------------------------------
+  cd "c:\Users\Chetan2\Desktop\Ritik Sir ka project\surya-travels"
+  git init
+  git add .
+  git commit -m "Tours & Travels (Customer + Admin direct Supabase)"
+  git branch -M main
+  git remote add origin https://github.com/<YOUR-USERNAME>/tours-travels.git
+  git push -u origin main
+
+--------------------------------------------------------------------------------
+4. VERCEL DEPLOYMENT (100% FREE FOREVER — NO SERVER SLEEP!)
+--------------------------------------------------------------------------------
+
+[A] VERCEL PROJECT 1 — CUSTOMER WEBSITE
+- Platform      : vercel.com -> Add New Project -> Select GitHub Repo
+- Root Directory: surya-travels/customer
+- Framework     : Vite
+- Build Command : npm run build
+- Output Dir    : dist
+- Env Variables :
+    VITE_SUPABASE_URL=https://nyxuypqydklkqbnqhqve.supabase.co
+    VITE_SUPABASE_KEY=sb_publishable_IeDOfwmHPfqIiGWJfsvPkw_Yu75rePD
+
+[B] VERCEL PROJECT 2 — ADMIN CONSOLE
+- Platform      : vercel.com -> Add New Project -> Select Same GitHub Repo
+- Root Directory: surya-travels/administrator
+- Framework     : Vite
+- Build Command : npm run build
+- Output Dir    : dist
+- Env Variables :
+    VITE_SUPABASE_URL=https://nyxuypqydklkqbnqhqve.supabase.co
+    VITE_SUPABASE_KEY=sb_publishable_IeDOfwmHPfqIiGWJfsvPkw_Yu75rePD
+    VITE_CUSTOMER_URL=https://tours-travels.vercel.app
+
+[C] IMPORTANT SUPABASE CHECK
+- Since both apps connect directly using `VITE_SUPABASE_KEY` (`sb_publishable_...`),
+  make sure RLS is disabled (run `surya-travels/db/supabase_setup.sql` in
+  Supabase -> SQL Editor) or add RLS policies for `anon` role.
+================================================================================
