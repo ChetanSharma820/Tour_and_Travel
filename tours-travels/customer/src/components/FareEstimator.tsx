@@ -4,7 +4,6 @@ import {
   DESTINATION_CITIES,
   FLEET_VEHICLES,
   PICKUP_CITIES,
-  ROUTE_DISTANCES,
   TRIP_TYPES,
 } from '../data/travelData';
 import type { FareRules, TripType } from '../types';
@@ -16,7 +15,7 @@ export interface EstimatorResult {
   travelDate: string;
   vehicleId: string;
   vehicleName: string;
-  estimatedFare: number;
+  estimatedFare?: number;
   fareSummary: string;
 }
 
@@ -25,15 +24,6 @@ interface FareEstimatorProps {
   vehicles?: typeof FLEET_VEHICLES;
   fareRules?: FareRules;
 }
-
-const DEFAULT_FARE_RULES: FareRules = {
-  minOutstationKmPerDay: 250,
-  defaultOutstationKm: 280,
-  airportTransferPercent: 58,
-  tourPackageKm: 750,
-  tourPackageDays: 3,
-  airportWaitBufferMin: 45,
-};
 
 function getDefaultTomorrow(): string {
   const date = new Date();
@@ -44,7 +34,6 @@ function getDefaultTomorrow(): string {
 export function FareEstimator({
   onProceedWithEstimate,
   vehicles = FLEET_VEHICLES,
-  fareRules = DEFAULT_FARE_RULES,
 }: FareEstimatorProps) {
   const [tripType, setTripType] = useState<TripType>('Outstation');
   const [pickup, setPickup] = useState('Jaipur');
@@ -57,48 +46,11 @@ export function FareEstimator({
     [vehicleId, vehicles]
   );
 
-  const estimate = useMemo(() => {
-    const pickupKey = pickup.split(' /')[0];
-    const destKey = destination.split(' &')[0];
-    const forwardKey = `${pickupKey}|${destKey}`;
-    const reverseKey = `${destKey}|${pickupKey}`;
-    const route = ROUTE_DISTANCES[forwardKey] || ROUTE_DISTANCES[reverseKey];
-
-    if (tripType === 'Airport Transfer') {
-      return {
-        amount: Math.round(
-          selectedVehicle.localPackage8Hr * (fareRules.airportTransferPercent / 100)
-        ),
-        detail: `Fixed terminal transfer · ${fareRules.airportWaitBufferMin} min free waiting`,
-      };
-    }
-
-    if (tripType === 'Local Sightseeing') {
-      return {
-        amount: selectedVehicle.localPackage8Hr,
-        detail: `${selectedVehicle.localPackageLabel || '8 hrs / 80 km city charter'} · AC included`,
-      };
-    }
-
-    if (tripType === 'Tour Package') {
-      return {
-        amount:
-          selectedVehicle.ratePerKm * fareRules.tourPackageKm +
-          selectedVehicle.driverAllowancePerDay * fareRules.tourPackageDays,
-        detail: `Indicative ${fareRules.tourPackageDays}-day private tour vehicle + driver allowance`,
-      };
-    }
-
-    const baseDistance = route ? route.distanceKm : fareRules.defaultOutstationKm;
-    const billedDistance = Math.max(baseDistance, fareRules.minOutstationKmPerDay);
-    const total = billedDistance * selectedVehicle.ratePerKm + selectedVehicle.driverAllowancePerDay;
-    const durationNote = route ? ` · ~${route.durationHrs}` : '';
-
-    return {
-      amount: total,
-      detail: `~${billedDistance} km base + ₹${selectedVehicle.driverAllowancePerDay} driver allowance${durationNote}`,
-    };
-  }, [tripType, pickup, destination, selectedVehicle, fareRules]);
+  const fareDetail = useMemo(
+    () =>
+      `${selectedVehicle.name} · ₹${selectedVehicle.ratePerKm}/km + ₹${selectedVehicle.driverAllowancePerDay}/day driver allowance`,
+    [selectedVehicle]
+  );
 
   return (
     <section
@@ -116,8 +68,8 @@ export function FareEstimator({
             travelDate,
             vehicleId: selectedVehicle.id,
             vehicleName: selectedVehicle.name,
-            estimatedFare: estimate.amount,
-            fareSummary: estimate.detail,
+            estimatedFare: undefined,
+            fareSummary: fareDetail,
           });
         }}
         className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm"
@@ -149,9 +101,9 @@ export function FareEstimator({
           </div>
 
           <div className="flex items-baseline gap-2.5 text-sm">
-            <span className="text-slate-500">Indicative fare:</span>
+            <span className="text-slate-500">Car rate:</span>
             <span className="font-mono font-medium text-lg text-slate-900 tabular-nums">
-              ₹{estimate.amount.toLocaleString('en-IN')}
+              ₹{selectedVehicle.ratePerKm} / km
             </span>
           </div>
         </div>
@@ -238,7 +190,7 @@ export function FareEstimator({
 
         <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-xs text-slate-500">
-            {estimate.detail}. Tolls &amp; state parking at actual FASTag receipts.
+            {fareDetail}. Tolls &amp; state parking at actual FASTag receipts.
           </p>
           <button
             type="submit"
