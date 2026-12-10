@@ -126,7 +126,7 @@ export function BookingDrawer({
       `Route: ${enquiry.pickup} -> ${enquiry.destination}`,
       `Date: ${enquiry.travelDate} | Vehicle: ${enquiry.vehicleName} | Guests: ${enquiry.passengers}`,
       enquiry.estimatedFare
-        ? `Indicative Tariff: INR ${enquiry.estimatedFare.toLocaleString('en-IN')}`
+        ? `Quoted Tariff: INR ${enquiry.estimatedFare.toLocaleString('en-IN')}`
         : '',
       enquiry.notes ? `Notes: ${enquiry.notes}` : '',
     ]
@@ -240,7 +240,7 @@ export function BookingDrawer({
                     </p>
                     {item.estimatedFare && (
                       <p className="font-mono text-xs text-slate-800 tabular-nums">
-                        Indicative fare: ₹{item.estimatedFare.toLocaleString('en-IN')}
+                        Quoted tariff: ₹{item.estimatedFare.toLocaleString('en-IN')}
                       </p>
                     )}
                     <div className="pt-2">
@@ -299,7 +299,7 @@ export function BookingDrawer({
                 </div>
                 {submittedEnquiry.estimatedFare && (
                   <div className="flex justify-between gap-2 pt-1.5 border-t border-slate-100">
-                    <span>Indicative Estimate</span>
+                    <span>Quoted Tariff</span>
                     <span className="font-mono font-medium text-slate-900 tabular-nums">
                       ₹{submittedEnquiry.estimatedFare.toLocaleString('en-IN')}
                     </span>
@@ -329,7 +329,7 @@ export function BookingDrawer({
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {estimatedFare && (
                 <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm">
-                  <span className="text-slate-600">Selected indicative fare</span>
+                  <span className="text-slate-600">Package starting tariff</span>
                   <span className="font-mono font-medium text-slate-900 tabular-nums">
                     ₹{estimatedFare.toLocaleString('en-IN')}
                   </span>
