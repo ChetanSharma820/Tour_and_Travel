@@ -503,58 +503,77 @@ export function App() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="max-w-[1200px] mx-auto px-5 sm:px-6 pt-10 pb-12 lg:pt-14 lg:pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-between py-1 animate-fade-up">
-              <div>
-                <p className="text-xs font-medium text-slate-500 mb-4">
-                  {siteContent.heroEyebrow}
-                </p>
-                <h1
-                  className="font-editorial font-bold text-slate-900 tracking-tight leading-[1.08]"
-                  style={{ fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)' }}
-                >
-                  {siteContent.heroTitle}
-                </h1>
-                <p className="mt-5 text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-[50ch]">
-                  {siteContent.heroDescription}
-                </p>
+        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_rgba(245,158,11,0.09),_transparent_55%)]">
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-6 pt-10 pb-12 lg:pt-14 lg:pb-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+              <div className="lg:col-span-5 flex flex-col justify-between py-1 animate-fade-up">
+                <div>
+                  <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-medium text-amber-900 mb-5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                    {siteContent.heroEyebrow}
+                  </p>
+                  <h1
+                    className="font-editorial font-bold text-slate-900 tracking-tight leading-[1.08]"
+                    style={{ fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)' }}
+                  >
+                    {siteContent.heroTitle}
+                  </h1>
+                  <p className="mt-5 text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-[50ch]">
+                    {siteContent.heroDescription}
+                  </p>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-slate-200/80 space-y-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href="#packages"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-xl shadow-md shadow-slate-900/10 hover:shadow-lg hover:shadow-amber-700/20 transition-all duration-150 whitespace-nowrap shrink-0"
+                    >
+                      Explore Tour Packages
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                    <a
+                      href="#fleet"
+                      className="inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:text-slate-900 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                    >
+                      View Fleet Tariffs
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      Verified Chauffeurs
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      Transparent Km Logs
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      24/7 Live Dispatch
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-4">
-                <a
-                  href="#packages"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
-                >
-                  Explore Tour Packages
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="#fleet"
-                  className="inline-flex items-center justify-center px-4 py-3 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-                >
-                  View Fleet Tariffs
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 animate-fade-up" style={{ animationDelay: '90ms' }}>
-              <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-                <SafeImage
-                  src={siteContent.heroImage || HERO_IMAGE}
-                  alt="Pearl-white luxury touring SUV cruising along a scenic Rajasthan mountain highway at golden hour"
-                  fallbackTitle="Chauffeur-Driven India Highway Journeys"
-                  priority
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white">
-                  <p className="text-sm font-medium text-white">
-                    {siteContent.heroRoutesTag}
-                  </p>
-                  <p className="font-mono text-xs text-slate-200 tabular-nums">
-                    24/7 Dispatch · {contactInfo.dispatchPhone}
-                  </p>
+              <div className="lg:col-span-7 animate-fade-up" style={{ animationDelay: '90ms' }}>
+                <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[320px] rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-900 shadow-xl shadow-slate-900/10">
+                  <SafeImage
+                    src={siteContent.heroImage || HERO_IMAGE}
+                    alt="Pearl-white luxury touring SUV cruising along a scenic Rajasthan mountain highway at golden hour"
+                    fallbackTitle="Chauffeur-Driven India Highway Journeys"
+                    priority
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 bg-slate-950/55 backdrop-blur-md border border-white/15 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
+                    <p className="text-xs sm:text-sm font-medium text-white">
+                      {siteContent.heroRoutesTag}
+                    </p>
+                    <p className="font-mono text-xs text-amber-300 tabular-nums">
+                      24/7 Dispatch · {contactInfo.dispatchPhone}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -593,11 +612,11 @@ export function App() {
                 delayMs={idx * 70}
                 className={cardContent.spanWide ? 'lg:col-span-2' : 'lg:col-span-1'}
               >
-                <article className="h-full bg-white border border-slate-200 rounded-xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
+                <article className="group h-full bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-amber-300/80 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5">
                   <div>
-                    <p className="font-mono text-xs text-amber-800 mb-3 tabular-nums">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200/70 font-mono text-xs font-medium text-amber-800 mb-4 tabular-nums">
                       {cardContent.number || `${String(idx + 1).padStart(2, '0')}.`}
-                    </p>
+                    </span>
                     <h3 className="text-xl font-semibold text-slate-900 tracking-tight">
                       {cardContent.title}
                     </h3>
@@ -622,7 +641,7 @@ export function App() {
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-amber-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Request quote
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                     </button>
                   </div>
                 </article>
@@ -678,7 +697,7 @@ export function App() {
               ) : (
                 filteredPackages.map((pkg, idx) => (
                   <Reveal key={pkg.id} delayMs={(idx % 3) * 70}>
-                    <article className="h-full bg-[#f8f9fa] border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
+                    <article className="group h-full bg-[#f8f9fa] border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-amber-300/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5">
                       <div>
                         <button
                           type="button"
@@ -730,7 +749,7 @@ export function App() {
                         <button
                           type="button"
                           onClick={() => setSelectedTour(pkg)}
-                          className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 hover:border-slate-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           View Itinerary
                         </button>
@@ -916,7 +935,10 @@ export function App() {
         </section>
 
         {/* About & Testimonials Section */}
-        <section id="about" className="bg-slate-900 text-slate-100 py-20 lg:py-24">
+        <section
+          id="about"
+          className="bg-slate-900 bg-[radial-gradient(ellipse_at_top_right,_rgba(180,83,9,0.18),_transparent_55%)] text-slate-100 py-20 lg:py-24"
+        >
           <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-slate-800">
               <div className="lg:col-span-5">
@@ -952,7 +974,7 @@ export function App() {
                 {siteContent.testimonials.map((item) => (
                   <figure
                     key={item.id}
-                    className="bg-slate-800/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between"
+                    className="bg-slate-800/50 backdrop-blur-xs border border-slate-700/70 hover:border-amber-500/40 rounded-2xl p-6 flex flex-col justify-between transition-colors duration-200"
                   >
                     <blockquote className="text-sm text-slate-200 leading-relaxed">
                       “{item.quote}”
@@ -1316,7 +1338,7 @@ export function App() {
         type="button"
         onClick={() => openBookingWithDraft(null)}
         aria-label="Open quick trip quote desk"
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-11 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all duration-150 cursor-pointer"
+        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-amber-900/25 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-150 cursor-pointer"
       >
         <MessageSquare className="w-4 h-4" />
         <span className="whitespace-nowrap">Quick Quote</span>

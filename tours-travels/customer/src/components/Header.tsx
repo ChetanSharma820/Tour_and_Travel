@@ -18,7 +18,7 @@ export function Header({ brandName = 'Tours & Travels', onOpenBooking }: HeaderP
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#f8f9fa]/95 backdrop-blur-sm border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_12px_-4px_rgba(15,23,42,0.06)]">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-8">
         <a
           href="#home"
@@ -46,7 +46,7 @@ export function Header({ brandName = 'Tours & Travels', onOpenBooking }: HeaderP
           <button
             type="button"
             onClick={onOpenBooking}
-            className="hidden md:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-amber-700 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden md:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg shadow-sm hover:bg-amber-700 hover:shadow-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Book a Trip
           </button>
