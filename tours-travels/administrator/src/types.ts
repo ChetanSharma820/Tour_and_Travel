@@ -112,24 +112,63 @@ export interface ServiceCardContent {
   title: string;
   description: string;
   deliverable: string;
+  tripType?: 'Outstation' | 'Airport Transfer' | 'Local Sightseeing' | 'Tour Package';
+  spanWide?: boolean;
+}
+
+export interface SiteStatItem {
+  value: string;
+  label: string;
+}
+
+export interface SiteTestimonialItem {
+  id: string;
+  quote: string;
+  name: string;
+}
+
+export interface SiteFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface SitePopularRoute {
+  label: string;
+  pickup: string;
+  destination: string;
 }
 
 export interface SiteContent {
+  brandName: string;
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
+  heroRoutesTag: string;
+  heroImage: string;
+  servicesEyebrow: string;
   servicesTitle: string;
   servicesDescription: string;
   serviceCards: ServiceCardContent[];
+  packagesEyebrow: string;
   packagesTitle: string;
+  fleetEyebrow: string;
   fleetTitle: string;
   fleetDescription: string;
+  aboutEyebrow: string;
   aboutTitle: string;
   aboutPara1: string;
   aboutPara2: string;
+  stats: SiteStatItem[];
+  testimonials: SiteTestimonialItem[];
+  contactEyebrow: string;
   contactTitle: string;
+  contactFormTitle: string;
   contactFormDescription: string;
+  faqs: SiteFaqItem[];
   footerDescription: string;
+  footerHoursText: string;
+  popularRoutes: SitePopularRoute[];
 }
 
 export interface AdminSettings {

@@ -1,4 +1,4 @@
-import type { FareRules, FleetVehicle, SavedEnquiry, SiteContent, TourPackage } from '../types';
+import type { ContactInfo, FareRules, FleetVehicle, SavedEnquiry, SiteContent, TourPackage } from '../types';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || '';
@@ -74,6 +74,7 @@ export async function fetchFleetFromDb(): Promise<Array<Partial<FleetVehicle>>> 
 export async function fetchSiteSettingsFromDb(): Promise<{
   fareRules: FareRules;
   siteContent: Partial<SiteContent>;
+  contactInfo: ContactInfo;
 } | null> {
   const rows = await sbFetch<Array<Record<string, unknown>>>('dispatch_settings?id=eq.1&select=*');
   const r = rows && rows[0];
@@ -91,6 +92,12 @@ export async function fetchSiteSettingsFromDb(): Promise<{
       r.site_content && typeof r.site_content === 'object'
         ? (r.site_content as Partial<SiteContent>)
         : {},
+    contactInfo: {
+      dispatchPhone: String(r.dispatch_phone || ''),
+      dispatchEmail: String(r.dispatch_email || ''),
+      jaipurOffice: String(r.jaipur_office || ''),
+      delhiOffice: String(r.delhi_office || ''),
+    },
   };
 }
 

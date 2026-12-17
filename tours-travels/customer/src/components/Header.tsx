@@ -10,10 +10,11 @@ const NAV_LINKS = [
 ];
 
 interface HeaderProps {
+  brandName?: string;
   onOpenBooking: () => void;
 }
 
-export function Header({ onOpenBooking }: HeaderProps) {
+export function Header({ brandName = 'Tours & Travels', onOpenBooking }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -23,7 +24,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
           href="#home"
           className="font-editorial text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
         >
-          Tours &amp; Travels
+          {brandName}
         </a>
 
         <nav

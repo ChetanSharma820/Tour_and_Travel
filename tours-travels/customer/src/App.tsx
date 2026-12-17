@@ -39,13 +39,13 @@ import {
   HERO_IMAGE,
   PACKAGE_CATEGORIES,
   POPULAR_ROUTES,
-  SERVICES,
   STATS,
   TESTIMONIALS,
   TOUR_PACKAGES,
 } from './data/travelData';
 import type {
   BookingDraft,
+  ContactInfo,
   FareRules,
   FleetCategory,
   FleetVehicle,
@@ -55,11 +55,22 @@ import type {
   TourPackage,
 } from './types';
 
+const DEFAULT_CONTACT_INFO: ContactInfo = {
+  dispatchPhone: '+91 98290 44120',
+  dispatchEmail: 'bookings@toursindia.com',
+  jaipurOffice: '214 Panch Batti, M.I. Road, Jaipur 302001',
+  delhiOffice: 'Mahipalpur / Aerocity, New Delhi',
+};
+
 const DEFAULT_SITE_CONTENT: SiteContent = {
+  brandName: 'Tours & Travels',
   heroEyebrow: 'Pan-India Commercial Permit · Jaipur & Delhi NCR Dispatch',
   heroTitle: 'Chauffeur-driven road journeys across India, planned without friction.',
   heroDescription:
     'Reliable outstation sedans, Toyota Innova Crystas, Force Urbanias, and tailor-made holiday circuits backed by verified highway chauffeurs and upfront per-kilometre tariffs.',
+  heroRoutesTag: 'Jaipur · Udaipur · Agra · Himachal · Varanasi',
+  heroImage: '',
+  servicesEyebrow: 'Our Specialities',
   servicesTitle: 'Four travel services built around punctual dispatch and honest billing.',
   servicesDescription:
     'Whether booking a single airport pickup or a 10-day family circuit, one coordinator handles your itinerary end-to-end.',
@@ -71,6 +82,8 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
       description:
         'Intercity round-trips and one-way highway drops across Rajasthan, Delhi NCR, Uttar Pradesh, Himachal, and Gujarat with uniformed commercial chauffeurs and upfront per-kilometre billing.',
       deliverable: 'GPS-tracked AC fleet · Transparent km logs · Zero hidden night-halt surprises',
+      tripType: 'Outstation',
+      spanWide: true,
     },
     {
       number: '02.',
@@ -79,6 +92,8 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
       description:
         'Flight-tracked terminal pickups and timely drops at IGI Delhi, Jaipur International, Udaipur, and Agra with complimentary 45-minute buffer waiting on flight delays.',
       deliverable: 'Fixed terminal fare · Name-placard meet & greet · 24/7 dispatch desk',
+      tripType: 'Airport Transfer',
+      spanWide: false,
     },
     {
       number: '03.',
@@ -87,6 +102,8 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
       description:
         'Flexible 8-hour/80-km and 12-hour/120-km city charters for family sightseeing, corporate delegations, and coordinated destination wedding guest transport.',
       deliverable: 'Dedicated fleet coordinator · Clean floral-ready cars · Multi-car dispatch',
+      tripType: 'Local Sightseeing',
+      spanWide: false,
     },
     {
       number: '04.',
@@ -95,22 +112,34 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
       description:
         'End-to-end family vacations, heritage circuits, and spiritual yatras bundling private AC transport, vetted heritage stays, breakfast plans, and local licensed guides.',
       deliverable: 'Tailored day-by-day itineraries · Verified 3★ to 5★ stays · Single point of contact',
+      tripType: 'Tour Package',
+      spanWide: true,
     },
   ],
+  packagesEyebrow: 'Holiday Packages & Trips',
   packagesTitle: 'Curated India itineraries with private AC vehicles.',
+  fleetEyebrow: 'Fleet & Vehicle Rentals',
   fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
   fleetDescription:
     'Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before reporting. Odometer readings are shared transparently at your doorstep pickup.',
+  aboutEyebrow: 'About Tours & Travels',
   aboutTitle: 'Built on family-run reliability since 2025.',
   aboutPara1:
     'Started with three commercial sedans in Jaipur, Tours & Travels now coordinates private road journeys, corporate delegations, and wedding logistics across Rajasthan, Delhi NCR, Uttar Pradesh, and the Himachal corridor.',
   aboutPara2:
     'Unlike aggregator apps that reassign drivers last minute, we assign your chauffeur and vehicle registration at least four hours prior to pickup—backed by a live 24/7 dispatch team that answers the phone in seconds.',
+  stats: STATS,
+  testimonials: TESTIMONIALS.map((t) => ({ id: t.id, quote: t.quote, name: t.name })),
+  contactEyebrow: 'Common Questions',
   contactTitle: 'Everything you need to know before booking.',
+  contactFormTitle: 'Send a Trip Inquiry',
   contactFormDescription:
     'Share your cities, travel dates, or wedding fleet requirement and receive a written tariff sheet within 15 minutes.',
+  faqs: FAQS,
   footerDescription:
     'Commercial outstation cab rentals, 24/7 airport transfers, Force Urbanias, and tailored India tour packages operating from Jaipur and Delhi NCR.',
+  footerHoursText: 'Open 24 hours · 7 days a week for airport and highway dispatch.',
+  popularRoutes: POPULAR_ROUTES,
 };
 
 const STORAGE_KEY = 'surya_travels_enquiries_v1';
@@ -137,6 +166,7 @@ export function App() {
   );
   const [fareRules, setFareRules] = useState<FareRules | undefined>(undefined);
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+  const [contactInfo, setContactInfo] = useState<ContactInfo>(DEFAULT_CONTACT_INFO);
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
@@ -182,34 +212,71 @@ export function App() {
               ? prev
               : remoteSettings.fareRules
           );
-          const remoteCards = Array.isArray(remoteSettings.siteContent?.serviceCards)
-            ? remoteSettings.siteContent!.serviceCards
-            : [];
-          const mergedServiceCards = DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => {
-            const remoteCard = remoteCards[idx];
-            if (!remoteCard) return defCard;
-            return {
-              ...defCard,
-              title: remoteCard.title?.trim() ? remoteCard.title : defCard.title,
-              description: remoteCard.description?.trim()
-                ? remoteCard.description
-                : defCard.description,
-              deliverable: remoteCard.deliverable?.trim()
-                ? remoteCard.deliverable
-                : defCard.deliverable,
-            };
-          });
+          const remoteSc = remoteSettings.siteContent || {};
+          const remoteCards = Array.isArray(remoteSc.serviceCards) ? remoteSc.serviceCards : [];
+          const mergedServiceCards =
+            remoteCards.length > 0
+              ? remoteCards.map((rc, idx) => {
+                  const def = DEFAULT_SITE_CONTENT.serviceCards[idx] || {
+                    number: `${String(idx + 1).padStart(2, '0')}.`,
+                    id: rc.id || `svc-${idx + 1}`,
+                    title: 'Travel Service',
+                    description: '',
+                    deliverable: '',
+                    tripType: 'Outstation' as const,
+                    spanWide: false,
+                  };
+                  return {
+                    ...def,
+                    ...rc,
+                    number: rc.number || def.number,
+                    title: rc.title?.trim() ? rc.title : def.title,
+                    description: rc.description?.trim() ? rc.description : def.description,
+                    deliverable: rc.deliverable?.trim() ? rc.deliverable : def.deliverable,
+                  };
+                })
+              : DEFAULT_SITE_CONTENT.serviceCards;
+
           const mergedContent: SiteContent = {
             ...DEFAULT_SITE_CONTENT,
             ...Object.fromEntries(
-              Object.entries(remoteSettings.siteContent || {}).filter(
+              Object.entries(remoteSc).filter(
                 ([, v]) => typeof v === 'string' && v.trim() !== ''
               )
             ),
             serviceCards: mergedServiceCards,
+            stats:
+              Array.isArray(remoteSc.stats) && remoteSc.stats.length > 0
+                ? remoteSc.stats
+                : DEFAULT_SITE_CONTENT.stats,
+            testimonials:
+              Array.isArray(remoteSc.testimonials) && remoteSc.testimonials.length > 0
+                ? remoteSc.testimonials
+                : DEFAULT_SITE_CONTENT.testimonials,
+            faqs:
+              Array.isArray(remoteSc.faqs) && remoteSc.faqs.length > 0
+                ? remoteSc.faqs
+                : DEFAULT_SITE_CONTENT.faqs,
+            popularRoutes:
+              Array.isArray(remoteSc.popularRoutes) && remoteSc.popularRoutes.length > 0
+                ? remoteSc.popularRoutes
+                : DEFAULT_SITE_CONTENT.popularRoutes,
           };
           setSiteContent((prev) =>
             JSON.stringify(prev) === JSON.stringify(mergedContent) ? prev : mergedContent
+          );
+          const nextContact: ContactInfo = {
+            dispatchPhone:
+              remoteSettings.contactInfo.dispatchPhone.trim() || DEFAULT_CONTACT_INFO.dispatchPhone,
+            dispatchEmail:
+              remoteSettings.contactInfo.dispatchEmail.trim() || DEFAULT_CONTACT_INFO.dispatchEmail,
+            jaipurOffice:
+              remoteSettings.contactInfo.jaipurOffice.trim() || DEFAULT_CONTACT_INFO.jaipurOffice,
+            delhiOffice:
+              remoteSettings.contactInfo.delhiOffice.trim() || DEFAULT_CONTACT_INFO.delhiOffice,
+          };
+          setContactInfo((prev) =>
+            JSON.stringify(prev) === JSON.stringify(nextContact) ? prev : nextContact
           );
         }
         const pkgHash = JSON.stringify(remotePkgs);
@@ -428,7 +495,10 @@ export function App() {
 
   return (
     <div id="home" className="min-h-screen bg-[#f8f9fa] text-slate-900 flex flex-col">
-      <Header onOpenBooking={() => openBookingWithDraft(null)} />
+      <Header
+        brandName={siteContent.brandName}
+        onOpenBooking={() => openBookingWithDraft(null)}
+      />
 
       <main className="flex-1">
         {/* Hero Section */}
@@ -479,10 +549,10 @@ export function App() {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
                 <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white">
                   <p className="text-sm font-medium text-white">
-                    Jaipur · Udaipur · Agra · Himachal · Varanasi
+                    {siteContent.heroRoutesTag}
                   </p>
                   <p className="font-mono text-xs text-slate-200 tabular-nums">
-                    24/7 Dispatch · +91 98290 44120
+                    24/7 Dispatch · {contactInfo.dispatchPhone}
                   </p>
                 </div>
               </div>
@@ -503,7 +573,9 @@ export function App() {
         <section className="max-w-[1200px] mx-auto px-5 sm:px-6 py-20 lg:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium text-amber-800 mb-2">Our Specialities</p>
+              <p className="text-xs font-medium text-amber-800 mb-2">
+                {siteContent.servicesEyebrow}
+              </p>
               <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                 {siteContent.servicesTitle}
               </h2>
@@ -514,21 +586,16 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {SERVICES.map((service, idx) => {
-              const cardContent =
-                siteContent.serviceCards?.find((c) => c.id === service.id) ||
-                siteContent.serviceCards?.[idx] ||
-                service;
-              return (
+            {siteContent.serviceCards.map((cardContent, idx) => (
               <Reveal
-                key={service.id}
+                key={cardContent.id || idx}
                 delayMs={idx * 70}
-                className={service.spanWide ? 'lg:col-span-2' : 'lg:col-span-1'}
+                className={cardContent.spanWide ? 'lg:col-span-2' : 'lg:col-span-1'}
               >
                 <article className="h-full bg-white border border-slate-200 rounded-xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
                   <div>
                     <p className="font-mono text-xs text-amber-800 mb-3 tabular-nums">
-                      {service.number}
+                      {cardContent.number || `${String(idx + 1).padStart(2, '0')}.`}
                     </p>
                     <h3 className="text-xl font-semibold text-slate-900 tracking-tight">
                       {cardContent.title}
@@ -544,7 +611,7 @@ export function App() {
                       type="button"
                       onClick={() =>
                         openBookingWithDraft({
-                          tripType: service.tripType,
+                          tripType: cardContent.tripType || 'Outstation',
                           pickup: 'Jaipur',
                           destination: cardContent.title,
                           travelDate: '',
@@ -559,8 +626,7 @@ export function App() {
                   </div>
                 </article>
               </Reveal>
-              );
-            })}
+            ))}
           </div>
         </section>
 
@@ -569,7 +635,9 @@ export function App() {
           <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium text-amber-800 mb-2">Holiday Packages &amp; Trips</p>
+                <p className="text-xs font-medium text-amber-800 mb-2">
+                  {siteContent.packagesEyebrow}
+                </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                   {siteContent.packagesTitle}
                 </h2>
@@ -679,7 +747,9 @@ export function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-12">
             <div className="lg:col-span-6 flex flex-col justify-between">
               <div>
-                <p className="text-xs font-medium text-amber-800 mb-2">Fleet &amp; Vehicle Rentals</p>
+                <p className="text-xs font-medium text-amber-800 mb-2">
+                  {siteContent.fleetEyebrow}
+                </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                   {siteContent.fleetTitle}
                 </h2>
@@ -850,7 +920,7 @@ export function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-slate-800">
               <div className="lg:col-span-5">
                 <p className="text-xs font-medium text-amber-400 mb-2">
-                  About Tours &amp; Travels
+                  {siteContent.aboutEyebrow}
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-white tracking-tight">
                   {siteContent.aboutTitle}
@@ -863,8 +933,8 @@ export function App() {
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-12 border-b border-slate-800">
-              {STATS.map((stat) => (
-                <div key={stat.label}>
+              {siteContent.stats.map((stat, idx) => (
+                <div key={`${stat.label}-${idx}`}>
                   <p className="font-mono text-2xl sm:text-3xl font-medium text-white tabular-nums">
                     {stat.value}
                   </p>
@@ -878,7 +948,7 @@ export function App() {
             <div className="pt-12">
               <p className="text-xs font-medium text-slate-400 mb-6">Recent Traveller Feedback</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {TESTIMONIALS.map((item) => (
+                {siteContent.testimonials.map((item) => (
                   <figure
                     key={item.id}
                     className="bg-slate-800/60 border border-slate-800 rounded-xl p-6 flex flex-col justify-between"
@@ -900,13 +970,15 @@ export function App() {
         <section id="contact" className="max-w-[1200px] mx-auto px-5 sm:px-6 py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-6">
-              <p className="text-xs font-medium text-amber-800 mb-2">Common Questions</p>
+              <p className="text-xs font-medium text-amber-800 mb-2">
+                {siteContent.contactEyebrow}
+              </p>
               <h2 className="font-editorial text-3xl font-bold text-slate-900 tracking-tight mb-8">
                 {siteContent.contactTitle}
               </h2>
 
               <div className="divide-y divide-slate-200 border-y border-slate-200">
-                {FAQS.map((faq) => {
+                {siteContent.faqs.map((faq) => {
                   const isOpen = openFaqId === faq.id;
                   return (
                     <div key={faq.id}>
@@ -940,19 +1012,19 @@ export function App() {
                     24/7 Booking &amp; WhatsApp Desk
                   </p>
                   <a
-                    href="tel:+919829044120"
+                    href={`tel:${contactInfo.dispatchPhone.replace(/\s+/g, '')}`}
                     className="inline-flex items-center gap-2 font-mono text-sm font-medium text-slate-900 hover:text-amber-800 tabular-nums"
                   >
                     <Phone className="w-4 h-4 text-amber-700" />
-                    +91 98290 44120
+                    {contactInfo.dispatchPhone}
                   </a>
                   <p className="mt-2">
                     <a
-                      href="mailto:bookings@toursindia.com"
+                      href={`mailto:${contactInfo.dispatchEmail}`}
                       className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900"
                     >
                       <Mail className="w-4 h-4 text-slate-400" />
-                      bookings@toursindia.com
+                      {contactInfo.dispatchEmail}
                     </a>
                   </p>
                 </div>
@@ -962,8 +1034,8 @@ export function App() {
                   <div className="flex items-start gap-2 text-sm text-slate-600 leading-relaxed">
                     <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
                     <span>
-                      214 Panch Batti, M.I. Road, Jaipur 302001 · Branch Desk: Mahipalpur / Aerocity,
-                      New Delhi
+                      {contactInfo.jaipurOffice}
+                      {contactInfo.delhiOffice ? ` · Branch Desk: ${contactInfo.delhiOffice}` : ''}
                     </span>
                   </div>
                 </div>
@@ -973,7 +1045,7 @@ export function App() {
             <div className="lg:col-span-6">
               <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
                 <h3 className="font-editorial text-2xl font-bold text-slate-900">
-                  Send a Trip Inquiry
+                  {siteContent.contactFormTitle}
                 </h3>
                 <p className="mt-1.5 text-sm text-slate-600">
                   {siteContent.contactFormDescription}
@@ -1134,7 +1206,7 @@ export function App() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-200">
             <div>
               <a href="#home" className="font-editorial text-xl font-bold text-slate-900">
-                Tours &amp; Travels
+                {siteContent.brandName}
               </a>
               <p className="mt-3 text-xs text-slate-600 leading-relaxed max-w-xs">
                 {siteContent.footerDescription}
@@ -1175,8 +1247,8 @@ export function App() {
             <div>
               <h4 className="text-xs font-semibold text-slate-900 mb-3">Popular Routes</h4>
               <ul className="space-y-2 text-xs text-slate-600">
-                {POPULAR_ROUTES.map((route) => (
-                  <li key={route.label}>
+                {siteContent.popularRoutes.map((route, idx) => (
+                  <li key={`${route.label}-${idx}`}>
                     <button
                       type="button"
                       onClick={() =>
@@ -1199,11 +1271,11 @@ export function App() {
 
             <div>
               <h4 className="text-xs font-semibold text-slate-900 mb-3">Dispatch &amp; Enquiries</h4>
-              <p className="font-mono text-xs text-slate-800 tabular-nums">+91 98290 44120</p>
-              <p className="text-xs text-slate-600 mt-1">bookings@toursindia.com</p>
-              <p className="text-xs text-slate-500 mt-3">
-                Open 24 hours · 7 days a week for airport and highway dispatch.
+              <p className="font-mono text-xs text-slate-800 tabular-nums">
+                {contactInfo.dispatchPhone}
               </p>
+              <p className="text-xs text-slate-600 mt-1">{contactInfo.dispatchEmail}</p>
+              <p className="text-xs text-slate-500 mt-3">{siteContent.footerHoursText}</p>
               {savedEnquiries.length > 0 && (
                 <button
                   type="button"
@@ -1217,7 +1289,7 @@ export function App() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} Tours &amp; Travels. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {siteContent.brandName}. All rights reserved.</p>
             <div className="flex items-center gap-6">
               <button
                 type="button"

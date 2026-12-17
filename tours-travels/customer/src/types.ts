@@ -135,24 +135,47 @@ export interface ServiceCardContent {
   title: string;
   description: string;
   deliverable: string;
+  tripType?: TripType;
+  spanWide?: boolean;
 }
 
 export interface SiteContent {
+  brandName: string;
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
+  heroRoutesTag: string;
+  heroImage: string;
+  servicesEyebrow: string;
   servicesTitle: string;
   servicesDescription: string;
   serviceCards: ServiceCardContent[];
+  packagesEyebrow: string;
   packagesTitle: string;
+  fleetEyebrow: string;
   fleetTitle: string;
   fleetDescription: string;
+  aboutEyebrow: string;
   aboutTitle: string;
   aboutPara1: string;
   aboutPara2: string;
+  stats: StatItem[];
+  testimonials: Array<{ id: string; quote: string; name: string }>;
+  contactEyebrow: string;
   contactTitle: string;
+  contactFormTitle: string;
   contactFormDescription: string;
+  faqs: FaqItem[];
   footerDescription: string;
+  footerHoursText: string;
+  popularRoutes: PopularRoute[];
+}
+
+export interface ContactInfo {
+  dispatchPhone: string;
+  dispatchEmail: string;
+  jaipurOffice: string;
+  delhiOffice: string;
 }
 
 export interface FareRules {

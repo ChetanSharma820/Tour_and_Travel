@@ -699,52 +699,224 @@ export function App() {
     setTimeout(() => setSettingsSaved(false), 2000);
   };
 
-  const currentSiteContent: SiteContent = useMemo(
-    () => ({
+  const currentSiteContent: SiteContent = useMemo(() => {
+    const sc = settings.siteContent || {};
+    return {
       ...DEFAULT_SITE_CONTENT,
-      ...(settings.siteContent || {}),
-      serviceCards: DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => ({
-        ...defCard,
-        ...(settings.siteContent?.serviceCards?.[idx] || {}),
-      })),
-    }),
-    [settings.siteContent]
-  );
+      ...sc,
+      serviceCards: Array.isArray(sc.serviceCards)
+        ? sc.serviceCards.map((c, idx) => ({
+            ...(DEFAULT_SITE_CONTENT.serviceCards[idx] || {
+              number: `${String(idx + 1).padStart(2, '0')}.`,
+              id: `svc-${idx + 1}`,
+              title: '',
+              description: '',
+              deliverable: '',
+              tripType: 'Outstation',
+              spanWide: false,
+            }),
+            ...c,
+          }))
+        : DEFAULT_SITE_CONTENT.serviceCards,
+      stats: Array.isArray(sc.stats) ? sc.stats : DEFAULT_SITE_CONTENT.stats,
+      testimonials: Array.isArray(sc.testimonials)
+        ? sc.testimonials
+        : DEFAULT_SITE_CONTENT.testimonials,
+      faqs: Array.isArray(sc.faqs) ? sc.faqs : DEFAULT_SITE_CONTENT.faqs,
+      popularRoutes: Array.isArray(sc.popularRoutes)
+        ? sc.popularRoutes
+        : DEFAULT_SITE_CONTENT.popularRoutes,
+    };
+  }, [settings.siteContent]);
+
+  const updateSiteContentPartial = (updater: (cur: SiteContent) => SiteContent) => {
+    setSettings((prev) => {
+      const sc = prev.siteContent || {};
+      const cur: SiteContent = {
+        ...DEFAULT_SITE_CONTENT,
+        ...sc,
+        serviceCards: Array.isArray(sc.serviceCards)
+          ? sc.serviceCards
+          : DEFAULT_SITE_CONTENT.serviceCards,
+        stats: Array.isArray(sc.stats) ? sc.stats : DEFAULT_SITE_CONTENT.stats,
+        testimonials: Array.isArray(sc.testimonials)
+          ? sc.testimonials
+          : DEFAULT_SITE_CONTENT.testimonials,
+        faqs: Array.isArray(sc.faqs) ? sc.faqs : DEFAULT_SITE_CONTENT.faqs,
+        popularRoutes: Array.isArray(sc.popularRoutes)
+          ? sc.popularRoutes
+          : DEFAULT_SITE_CONTENT.popularRoutes,
+      };
+      return {
+        ...prev,
+        siteContent: updater(cur),
+      };
+    });
+  };
 
   const handleUpdateSiteContent = (field: keyof SiteContent, value: string) => {
-    setSettings((prev) => ({
-      ...prev,
-      siteContent: {
-        ...DEFAULT_SITE_CONTENT,
-        ...(prev.siteContent || {}),
-        [field]: value,
-      },
-    }));
+    updateSiteContentPartial((cur) => ({ ...cur, [field]: value }));
   };
 
   const handleUpdateServiceCard = (
     index: number,
-    field: 'title' | 'description' | 'deliverable',
-    value: string
+    field: 'number' | 'title' | 'description' | 'deliverable' | 'tripType' | 'spanWide',
+    value: string | boolean
   ) => {
-    setSettings((prev) => {
-      const existingCards = DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => ({
-        ...defCard,
-        ...(prev.siteContent?.serviceCards?.[idx] || {}),
-      }));
-      existingCards[index] = {
-        ...existingCards[index],
-        [field]: value,
-      };
+    updateSiteContentPartial((cur) => {
+      const next = [...cur.serviceCards];
+      next[index] = { ...next[index], [field]: value };
+      return { ...cur, serviceCards: next };
+    });
+  };
+
+  const handleAddServiceCard = () => {
+    updateSiteContentPartial((cur) => {
+      const nextNum = `${String(cur.serviceCards.length + 1).padStart(2, '0')}.`;
       return {
-        ...prev,
-        siteContent: {
-          ...DEFAULT_SITE_CONTENT,
-          ...(prev.siteContent || {}),
-          serviceCards: existingCards,
-        },
+        ...cur,
+        serviceCards: [
+          ...cur.serviceCards,
+          {
+            number: nextNum,
+            id: `svc-${Date.now()}`,
+            title: 'New Travel Service',
+            description: 'Describe this service, routes covered, and vehicle options.',
+            deliverable: 'GPS-tracked AC fleet · Verified chauffeur · 24/7 support',
+            tripType: 'Outstation',
+            spanWide: false,
+          },
+        ],
       };
     });
+  };
+
+  const handleDeleteServiceCard = (index: number) => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      serviceCards: cur.serviceCards
+        .filter((_, idx) => idx !== index)
+        .map((c, idx) => ({ ...c, number: `${String(idx + 1).padStart(2, '0')}.` })),
+    }));
+  };
+
+  const handleUpdateStat = (index: number, field: 'value' | 'label', value: string) => {
+    updateSiteContentPartial((cur) => {
+      const next = [...cur.stats];
+      next[index] = { ...next[index], [field]: value };
+      return { ...cur, stats: next };
+    });
+  };
+
+  const handleAddStat = () => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      stats: [...cur.stats, { value: '100%', label: 'New key highlight' }],
+    }));
+  };
+
+  const handleDeleteStat = (index: number) => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      stats: cur.stats.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleUpdateTestimonial = (index: number, field: 'quote' | 'name', value: string) => {
+    updateSiteContentPartial((cur) => {
+      const next = [...cur.testimonials];
+      next[index] = { ...next[index], [field]: value };
+      return { ...cur, testimonials: next };
+    });
+  };
+
+  const handleAddTestimonial = () => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      testimonials: [
+        ...cur.testimonials,
+        {
+          id: `t-${Date.now()}`,
+          quote: 'Write traveller feedback quote here...',
+          name: 'Traveller Name',
+        },
+      ],
+    }));
+  };
+
+  const handleDeleteTestimonial = (index: number) => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      testimonials: cur.testimonials.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleUpdateFaq = (index: number, field: 'question' | 'answer', value: string) => {
+    updateSiteContentPartial((cur) => {
+      const next = [...cur.faqs];
+      next[index] = { ...next[index], [field]: value };
+      return { ...cur, faqs: next };
+    });
+  };
+
+  const handleAddFaq = () => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      faqs: [
+        ...cur.faqs,
+        {
+          id: `faq-${Date.now()}`,
+          question: 'New frequently asked question?',
+          answer: 'Write clear answer for customers here.',
+        },
+      ],
+    }));
+  };
+
+  const handleDeleteFaq = (index: number) => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      faqs: cur.faqs.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleUpdatePopularRoute = (
+    index: number,
+    field: 'label' | 'pickup' | 'destination',
+    value: string
+  ) => {
+    updateSiteContentPartial((cur) => {
+      const next = [...cur.popularRoutes];
+      next[index] = { ...next[index], [field]: value };
+      return { ...cur, popularRoutes: next };
+    });
+  };
+
+  const handleAddPopularRoute = () => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      popularRoutes: [
+        ...cur.popularRoutes,
+        { label: 'Jaipur to Agra Cab', pickup: 'Jaipur', destination: 'Agra' },
+      ],
+    }));
+  };
+
+  const handleDeletePopularRoute = (index: number) => {
+    updateSiteContentPartial((cur) => ({
+      ...cur,
+      popularRoutes: cur.popularRoutes.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleUpdateContactField = (
+    field: 'dispatchPhone' | 'dispatchEmail' | 'jaipurOffice' | 'delhiOffice',
+    value: string
+  ) => {
+    setSettings((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
   const handleSaveSiteContent = (e: FormEvent) => {
@@ -2900,11 +3072,35 @@ export function App() {
                 </div>
               )}
 
-              {/* 1. Hero Section */}
+              {/* 1. Brand, Hero & Contact Details */}
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                 <p className="font-mono text-xs font-semibold text-amber-800">
-                  1. HERO SECTION (Top Banner — Page ke Sabse Upar)
+                  1. BRAND, HERO BANNER &amp; CONTACT DETAILS
                 </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Website Brand Name (Header, About &amp; Footer)
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.brandName}
+                      onChange={(e) => handleUpdateSiteContent('brandName', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Hero Image Bottom-Left Cities Tag
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.heroRoutesTag}
+                      onChange={(e) => handleUpdateSiteContent('heroRoutesTag', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
                     Top Badge / Subtitle (Hero ke upar chota text)
@@ -2938,23 +3134,83 @@ export function App() {
                     className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
                   />
                 </div>
+
+                <div className="pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      24/7 Dispatch Phone (Hero, Contact &amp; Footer)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.dispatchPhone}
+                      onChange={(e) => handleUpdateContactField('dispatchPhone', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Dispatch Email (Contact &amp; Footer)
+                    </label>
+                    <input
+                      type="email"
+                      value={settings.dispatchEmail}
+                      onChange={(e) => handleUpdateContactField('dispatchEmail', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Head Office Address (Contact Section)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.jaipurOffice}
+                      onChange={(e) => handleUpdateContactField('jaipurOffice', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Branch Office Address (Contact Section)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.delhiOffice}
+                      onChange={(e) => handleUpdateContactField('delhiOffice', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* 2. Specialities / Services Section */}
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                 <p className="font-mono text-xs font-semibold text-amber-800">
-                  2. OUR SPECIALITIES SECTION (4 Service Cards ke Upar)
+                  2. OUR SPECIALITIES SECTION &amp; SERVICE CARDS
                 </p>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Specialities Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={currentSiteContent.servicesTitle}
-                    onChange={(e) => handleUpdateSiteContent('servicesTitle', e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Section Eyebrow Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.servicesEyebrow}
+                      onChange={(e) => handleUpdateSiteContent('servicesEyebrow', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Specialities Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.servicesTitle}
+                      onChange={(e) => handleUpdateSiteContent('servicesTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -2971,30 +3227,83 @@ export function App() {
                 </div>
 
                 <div className="pt-3 border-t border-slate-200 space-y-4">
-                  <p className="font-mono text-xs font-semibold text-slate-700">
-                    OUR SPECIALITIES — 4 SERVICE CARDS (01 to 04)
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-slate-700">
+                      SERVICE CARDS ({currentSiteContent.serviceCards.length} Cards — Edit or Add Extra Card)
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddServiceCard}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Extra Service Card
+                    </button>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {currentSiteContent.serviceCards.map((card, idx) => (
                       <div
                         key={card.id}
                         className="p-4 rounded-lg border border-slate-200 bg-[#f8f9fa] space-y-3"
                       >
-                        <p className="font-mono text-xs font-semibold text-amber-800">
-                          Card {card.number}
-                        </p>
-                        <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Card Title
-                          </label>
-                          <input
-                            type="text"
-                            value={card.title}
-                            onChange={(e) =>
-                              handleUpdateServiceCard(idx, 'title', e.target.value)
-                            }
-                            className="w-full h-9 px-3 text-sm border border-slate-200 rounded-lg bg-white"
-                          />
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-mono text-xs font-semibold text-amber-800">
+                            Card {card.number}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(card.spanWide)}
+                                onChange={(e) =>
+                                  handleUpdateServiceCard(idx, 'spanWide', e.target.checked)
+                                }
+                              />
+                              Wide Card
+                            </label>
+                            {currentSiteContent.serviceCards.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteServiceCard(idx)}
+                                title="Delete Card"
+                                className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div className="sm:col-span-2">
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                              Card Title
+                            </label>
+                            <input
+                              type="text"
+                              value={card.title}
+                              onChange={(e) =>
+                                handleUpdateServiceCard(idx, 'title', e.target.value)
+                              }
+                              className="w-full h-9 px-3 text-sm border border-slate-200 rounded-lg bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                              Quote Type
+                            </label>
+                            <select
+                              value={card.tripType || 'Outstation'}
+                              onChange={(e) =>
+                                handleUpdateServiceCard(idx, 'tripType', e.target.value)
+                              }
+                              className="w-full h-9 px-2 text-xs border border-slate-200 rounded-lg bg-white"
+                            >
+                              <option value="Outstation">Outstation</option>
+                              <option value="Airport Transfer">Airport</option>
+                              <option value="Local Sightseeing">Local</option>
+                              <option value="Tour Package">Package</option>
+                            </select>
+                          </div>
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -3033,27 +3342,51 @@ export function App() {
                 <p className="font-mono text-xs font-semibold text-amber-800">
                   3. TOUR PACKAGES &amp; 4. FLEET SECTIONS
                 </p>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Holiday Packages Section Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={currentSiteContent.packagesTitle}
-                    onChange={(e) => handleUpdateSiteContent('packagesTitle', e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Fleet &amp; Vehicle Rentals Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={currentSiteContent.fleetTitle}
-                    onChange={(e) => handleUpdateSiteContent('fleetTitle', e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Packages Eyebrow Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.packagesEyebrow}
+                      onChange={(e) => handleUpdateSiteContent('packagesEyebrow', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Holiday Packages Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.packagesTitle}
+                      onChange={(e) => handleUpdateSiteContent('packagesTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Fleet Eyebrow Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.fleetEyebrow}
+                      onChange={(e) => handleUpdateSiteContent('fleetEyebrow', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Fleet &amp; Vehicle Rentals Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.fleetTitle}
+                      onChange={(e) => handleUpdateSiteContent('fleetTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -3068,21 +3401,34 @@ export function App() {
                 </div>
               </div>
 
-              {/* 5. About Us Section */}
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+              {/* 5. About Us, Stats & Traveller Feedback Cards */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
                 <p className="font-mono text-xs font-semibold text-amber-800">
-                  5. ABOUT US SECTION (Dark Navy Section)
+                  5. ABOUT US, STATS &amp; TRAVELLER FEEDBACK CARDS
                 </p>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    About Us Main Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={currentSiteContent.aboutTitle}
-                    onChange={(e) => handleUpdateSiteContent('aboutTitle', e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      About Eyebrow Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.aboutEyebrow}
+                      onChange={(e) => handleUpdateSiteContent('aboutEyebrow', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      About Us Main Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.aboutTitle}
+                      onChange={(e) => handleUpdateSiteContent('aboutTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -3106,23 +3452,162 @@ export function App() {
                     className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
                   />
                 </div>
+
+                {/* Stats Cards */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-slate-700">
+                      HIGHLIGHT STATS ({currentSiteContent.stats.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddStat}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Stat
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {currentSiteContent.stats.map((stat, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-lg border border-slate-200 bg-[#f8f9fa] flex items-start gap-2"
+                      >
+                        <div className="flex-1 space-y-2">
+                          <input
+                            type="text"
+                            placeholder="Number / Value (e.g. 18,400+)"
+                            value={stat.value}
+                            onChange={(e) => handleUpdateStat(idx, 'value', e.target.value)}
+                            className="w-full h-8 px-2.5 text-sm font-mono border border-slate-200 rounded bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Label"
+                            value={stat.label}
+                            onChange={(e) => handleUpdateStat(idx, 'label', e.target.value)}
+                            className="w-full h-8 px-2.5 text-xs border border-slate-200 rounded bg-white"
+                          />
+                        </div>
+                        {currentSiteContent.stats.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteStat(idx)}
+                            className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Traveller Feedback Cards */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-slate-700">
+                      TRAVELLER FEEDBACK CARDS ({currentSiteContent.testimonials.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddTestimonial}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Feedback Card
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {currentSiteContent.testimonials.map((t, idx) => (
+                      <div
+                        key={t.id}
+                        className="p-3 rounded-lg border border-slate-200 bg-[#f8f9fa] space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <input
+                            type="text"
+                            placeholder="Traveller Name"
+                            value={t.name}
+                            onChange={(e) => handleUpdateTestimonial(idx, 'name', e.target.value)}
+                            className="flex-1 h-8 px-2.5 text-sm font-medium border border-slate-200 rounded bg-white"
+                          />
+                          {currentSiteContent.testimonials.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTestimonial(idx)}
+                              className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <textarea
+                          rows={3}
+                          placeholder="Feedback quote"
+                          value={t.quote}
+                          onChange={(e) => handleUpdateTestimonial(idx, 'quote', e.target.value)}
+                          className="w-full p-2 text-xs border border-slate-200 rounded bg-white resize-y"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {/* 6. Contact & 7. Footer */}
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+              {/* 6. Contact, FAQs & 7. Footer / Popular Routes */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
                 <p className="font-mono text-xs font-semibold text-amber-800">
-                  6. CONTACT SECTION &amp; 7. FOOTER (Page ke Neeche)
+                  6. CONTACT, FAQs &amp; 7. FOOTER / POPULAR ROUTES
                 </p>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    FAQ &amp; Contact Section Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={currentSiteContent.contactTitle}
-                    onChange={(e) => handleUpdateSiteContent('contactTitle', e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      FAQ Eyebrow Label
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.contactEyebrow}
+                      onChange={(e) => handleUpdateSiteContent('contactEyebrow', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      FAQ &amp; Contact Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.contactTitle}
+                      onChange={(e) => handleUpdateSiteContent('contactTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Contact Form Title
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.contactFormTitle}
+                      onChange={(e) => handleUpdateSiteContent('contactFormTitle', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Footer Dispatch Hours Text
+                    </label>
+                    <input
+                      type="text"
+                      value={currentSiteContent.footerHoursText}
+                      onChange={(e) => handleUpdateSiteContent('footerHoursText', e.target.value)}
+                      className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -3147,6 +3632,123 @@ export function App() {
                     onChange={(e) => handleUpdateSiteContent('footerDescription', e.target.value)}
                     className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
                   />
+                </div>
+
+                {/* FAQs */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-slate-700">
+                      COMMON QUESTIONS / FAQs ({currentSiteContent.faqs.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddFaq}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add FAQ
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {currentSiteContent.faqs.map((faq, idx) => (
+                      <div
+                        key={faq.id}
+                        className="p-3 rounded-lg border border-slate-200 bg-[#f8f9fa] space-y-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Question"
+                            value={faq.question}
+                            onChange={(e) => handleUpdateFaq(idx, 'question', e.target.value)}
+                            className="flex-1 h-8 px-2.5 text-sm font-medium border border-slate-200 rounded bg-white"
+                          />
+                          {currentSiteContent.faqs.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteFaq(idx)}
+                              className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <textarea
+                          rows={2}
+                          placeholder="Answer"
+                          value={faq.answer}
+                          onChange={(e) => handleUpdateFaq(idx, 'answer', e.target.value)}
+                          className="w-full p-2 text-xs border border-slate-200 rounded bg-white resize-y"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Popular Routes */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-slate-700">
+                      FOOTER POPULAR ROUTES ({currentSiteContent.popularRoutes.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleAddPopularRoute}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Popular Route
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {currentSiteContent.popularRoutes.map((route, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-lg border border-slate-200 bg-[#f8f9fa] flex items-start gap-2"
+                      >
+                        <div className="flex-1 grid grid-cols-1 gap-1.5">
+                          <input
+                            type="text"
+                            placeholder="Link Label (e.g. Delhi to Jaipur Cab)"
+                            value={route.label}
+                            onChange={(e) =>
+                              handleUpdatePopularRoute(idx, 'label', e.target.value)
+                            }
+                            className="w-full h-8 px-2.5 text-xs font-medium border border-slate-200 rounded bg-white"
+                          />
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              placeholder="Pickup"
+                              value={route.pickup}
+                              onChange={(e) =>
+                                handleUpdatePopularRoute(idx, 'pickup', e.target.value)
+                              }
+                              className="w-full h-8 px-2 text-xs border border-slate-200 rounded bg-white"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Destination"
+                              value={route.destination}
+                              onChange={(e) =>
+                                handleUpdatePopularRoute(idx, 'destination', e.target.value)
+                              }
+                              className="w-full h-8 px-2 text-xs border border-slate-200 rounded bg-white"
+                            />
+                          </div>
+                        </div>
+                        {currentSiteContent.popularRoutes.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePopularRoute(idx)}
+                            className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </form>
