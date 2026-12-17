@@ -736,7 +736,22 @@ export function App() {
         ...DEFAULT_SITE_CONTENT,
         ...sc,
         serviceCards: Array.isArray(sc.serviceCards)
-          ? sc.serviceCards
+          ? sc.serviceCards.map((c, idx) => ({
+              ...(DEFAULT_SITE_CONTENT.serviceCards[idx] || {
+                number: `${String(idx + 1).padStart(2, '0')}.`,
+                id: `svc-${idx + 1}`,
+                title: '',
+                description: '',
+                deliverable: '',
+                tripType: 'Outstation' as const,
+                spanWide: false,
+              }),
+              ...c,
+              spanWide:
+                typeof c.spanWide === 'boolean'
+                  ? c.spanWide
+                  : Boolean(DEFAULT_SITE_CONTENT.serviceCards[idx]?.spanWide),
+            }))
           : DEFAULT_SITE_CONTENT.serviceCards,
         stats: Array.isArray(sc.stats) ? sc.stats : DEFAULT_SITE_CONTENT.stats,
         testimonials: Array.isArray(sc.testimonials)
@@ -3841,6 +3856,18 @@ export function App() {
                     ))}
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-4">
+                <p className="text-xs text-slate-500">
+                  Changes Customer website par dikhane ke liye Save button dabaye.
+                </p>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer shrink-0"
+                >
+                  Save Page Descriptions
+                </button>
               </div>
             </form>
           )}

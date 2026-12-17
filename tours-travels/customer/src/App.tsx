@@ -254,6 +254,7 @@ export function App() {
                     title: rc.title?.trim() ? rc.title : def.title,
                     description: rc.description?.trim() ? rc.description : def.description,
                     deliverable: rc.deliverable?.trim() ? rc.deliverable : def.deliverable,
+                    spanWide: typeof rc.spanWide === 'boolean' ? rc.spanWide : def.spanWide,
                   };
                 })
               : DEFAULT_SITE_CONTENT.serviceCards;
@@ -630,12 +631,12 @@ export function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-5">
             {siteContent.serviceCards.map((cardContent, idx) => (
               <Reveal
                 key={cardContent.id || idx}
                 delayMs={idx * 70}
-                className={cardContent.spanWide ? 'lg:col-span-2' : 'lg:col-span-1'}
+                className={cardContent.spanWide ? 'md:col-span-2 lg:col-span-2' : 'col-span-1'}
               >
                 <article className="group h-full bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-amber-300/80 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5">
                   <div>
