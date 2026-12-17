@@ -6,6 +6,7 @@ import type {
   AdminVehicle,
   CarTripLog,
   SiteContent,
+  SiteTheme,
 } from '../types';
 
 export const INITIAL_ENQUIRIES: AdminEnquiry[] = [
@@ -116,7 +117,81 @@ export const INITIAL_PACKAGES: AdminPackage[] = [
   },
 ];
 
+export const THEME_PRESETS: Array<{ name: string; badge: string; theme: SiteTheme }> = [
+  {
+    name: 'Modern Indigo & Slate',
+    badge: 'Default Modern',
+    theme: {
+      presetId: 'indigo',
+      accentColor: '#4f46e5',
+      accentHover: '#4338ca',
+      accentText: '#3730a3',
+      accentSoft: '#eef2ff',
+      accentBorder: '#c7d2fe',
+      pageBg: '#f8fafc',
+      darkBg: '#0f172a',
+    },
+  },
+  {
+    name: 'Royal Amber & Charcoal',
+    badge: 'Classic Luxury',
+    theme: {
+      presetId: 'amber',
+      accentColor: '#b45309',
+      accentHover: '#92400e',
+      accentText: '#92400e',
+      accentSoft: '#fffbeb',
+      accentBorder: '#fde68a',
+      pageBg: '#faf9f6',
+      darkBg: '#0f172a',
+    },
+  },
+  {
+    name: 'Emerald & Midnight',
+    badge: 'Fresh Eco',
+    theme: {
+      presetId: 'emerald',
+      accentColor: '#059669',
+      accentHover: '#047857',
+      accentText: '#065f46',
+      accentSoft: '#ecfdf5',
+      accentBorder: '#a7f3d0',
+      pageBg: '#f4fbf8',
+      darkBg: '#06281e',
+    },
+  },
+  {
+    name: 'Oceanic Sky & Navy',
+    badge: 'Coastal Clean',
+    theme: {
+      presetId: 'ocean',
+      accentColor: '#0284c7',
+      accentHover: '#0369a1',
+      accentText: '#075985',
+      accentSoft: '#f0f9ff',
+      accentBorder: '#bae6fd',
+      pageBg: '#f4f9fc',
+      darkBg: '#082f49',
+    },
+  },
+  {
+    name: 'Crimson & Obsidian',
+    badge: 'Bold Heritage',
+    theme: {
+      presetId: 'crimson',
+      accentColor: '#be123c',
+      accentHover: '#9f1239',
+      accentText: '#9f1239',
+      accentSoft: '#fff1f2',
+      accentBorder: '#fecdd3',
+      pageBg: '#fdf8f9',
+      darkBg: '#1c0a10',
+    },
+  },
+];
+
 export const DEFAULT_SITE_CONTENT: SiteContent = {
+  theme: THEME_PRESETS[0].theme,
   brandName: 'Tours & Travels',
   heroEyebrow: 'Pan-India Commercial Permit · Jaipur & Delhi NCR Dispatch',
   heroTitle: 'Chauffeur-driven road journeys across India, planned without friction.',

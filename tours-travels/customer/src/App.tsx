@@ -63,6 +63,16 @@ const DEFAULT_CONTACT_INFO: ContactInfo = {
 };
 
 const DEFAULT_SITE_CONTENT: SiteContent = {
+  theme: {
+    presetId: 'indigo',
+    accentColor: '#4f46e5',
+    accentHover: '#4338ca',
+    accentText: '#3730a3',
+    accentSoft: '#eef2ff',
+    accentBorder: '#c7d2fe',
+    pageBg: '#f8fafc',
+    darkBg: '#0f172a',
+  },
   brandName: 'Tours & Travels',
   heroEyebrow: 'Pan-India Commercial Permit · Jaipur & Delhi NCR Dispatch',
   heroTitle: 'Chauffeur-driven road journeys across India, planned without friction.',
@@ -267,6 +277,12 @@ export function App() {
               )
             ),
             serviceCards: mergedServiceCards,
+            theme: remoteSc.theme
+              ? {
+                  ...DEFAULT_SITE_CONTENT.theme!,
+                  ...remoteSc.theme,
+                }
+              : DEFAULT_SITE_CONTENT.theme,
             stats:
               Array.isArray(remoteSc.stats) && remoteSc.stats.length > 0
                 ? remoteSc.stats
@@ -515,12 +531,25 @@ export function App() {
     setCtMessage('');
   };
 
+  useEffect(() => {
+    const t = siteContent.theme || DEFAULT_SITE_CONTENT.theme!;
+    const root = document.documentElement;
+    root.style.setProperty('--theme-accent', t.accentColor);
+    root.style.setProperty('--theme-accent-hover', t.accentHover);
+    root.style.setProperty('--theme-accent-text', t.accentText);
+    root.style.setProperty('--theme-accent-soft', t.accentSoft);
+    root.style.setProperty('--theme-accent-border', t.accentBorder);
+    root.style.setProperty('--theme-page-bg', t.pageBg);
+    root.style.setProperty('--theme-dark-bg', t.darkBg);
+    root.style.setProperty('--theme-accent-glow', `${t.accentColor}20`);
+  }, [siteContent.theme]);
+
   return (
-    <div id="home" className="min-h-screen bg-[#f8f9fa] text-slate-900 flex flex-col">
+    <div id="home" className="customer-themed min-h-screen text-slate-900 flex flex-col">
       <div
         aria-hidden="true"
         style={{ transform: `scaleX(${scrollProgress})` }}
-        className="fixed top-0 left-0 right-0 h-[2.5px] z-50 origin-left bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 transition-transform duration-75"
+        className="theme-progress-bar fixed top-0 left-0 right-0 h-[2.5px] z-50 origin-left transition-transform duration-75"
       />
       <Header
         brandName={siteContent.brandName}
@@ -529,7 +558,7 @@ export function App() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_rgba(245,158,11,0.09),_transparent_55%)]">
+        <section className="theme-hero-glow relative overflow-hidden">
           <div className="max-w-[1200px] mx-auto px-5 sm:px-6 pt-10 pb-12 lg:pt-14 lg:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
               <div className="lg:col-span-5 flex flex-col justify-between py-1 animate-fade-up">
@@ -963,7 +992,7 @@ export function App() {
         {/* About & Testimonials Section */}
         <section
           id="about"
-          className="bg-slate-900 bg-[radial-gradient(ellipse_at_top_right,_rgba(180,83,9,0.18),_transparent_55%)] text-slate-100 py-20 lg:py-24"
+          className="theme-dark-section text-slate-100 py-20 lg:py-24"
         >
           <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-slate-800">

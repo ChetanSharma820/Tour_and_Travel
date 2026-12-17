@@ -139,7 +139,19 @@ export interface SitePopularRoute {
   destination: string;
 }
 
+export interface SiteTheme {
+  presetId: string;
+  accentColor: string;
+  accentHover: string;
+  accentText: string;
+  accentSoft: string;
+  accentBorder: string;
+  pageBg: string;
+  darkBg: string;
+}
+
 export interface SiteContent {
+  theme?: SiteTheme;
   brandName: string;
   heroEyebrow: string;
   heroTitle: string;

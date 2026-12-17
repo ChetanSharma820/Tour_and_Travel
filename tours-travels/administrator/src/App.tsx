@@ -23,7 +23,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { DEFAULT_SITE_CONTENT, INITIAL_SETTINGS } from './data/adminData';
+import { DEFAULT_SITE_CONTENT, INITIAL_SETTINGS, THEME_PRESETS } from './data/adminData';
 import { db, isSupabaseConfigured } from './lib/supabaseDb';
 import type {
   AdminDriver,
@@ -36,6 +36,7 @@ import type {
   DriverStatus,
   EnquiryStatus,
   SiteContent,
+  SiteTheme,
   TripPaymentStatus,
   VehicleStatus,
 } from './types';
@@ -704,6 +705,10 @@ export function App() {
     return {
       ...DEFAULT_SITE_CONTENT,
       ...sc,
+      theme: {
+        ...THEME_PRESETS[0].theme,
+        ...(sc.theme || {}),
+      },
       serviceCards: Array.isArray(sc.serviceCards)
         ? sc.serviceCards.map((c, idx) => ({
             ...(DEFAULT_SITE_CONTENT.serviceCards[idx] || {
@@ -771,6 +776,26 @@ export function App() {
 
   const handleUpdateSiteContent = (field: keyof SiteContent, value: string) => {
     updateSiteContentPartial((cur) => ({ ...cur, [field]: value }));
+  };
+
+  const handleSelectThemePreset = (theme: SiteTheme) => {
+    updateSiteContentPartial((cur) => ({ ...cur, theme }));
+  };
+
+  const handleUpdateThemeColor = (field: keyof SiteTheme, value: string) => {
+    updateSiteContentPartial((cur) => {
+      const baseTheme = cur.theme || THEME_PRESETS[0].theme;
+      const nextTheme: SiteTheme = {
+        ...baseTheme,
+        presetId: 'custom',
+        [field]: value,
+      };
+      if (field === 'accentColor') {
+        nextTheme.accentHover = value;
+        nextTheme.accentText = value;
+      }
+      return { ...cur, theme: nextTheme };
+    });
   };
 
   const handleUpdateServiceCard = (
@@ -3086,6 +3111,112 @@ export function App() {
                   Customer page descriptions saved &amp; synced!
                 </div>
               )}
+
+              {/* 0. Customer Website Theme & Colors */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  0. CUSTOMER WEBSITE THEME &amp; COLORS
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {THEME_PRESETS.map((preset) => {
+                    const isSelected = currentSiteContent.theme?.presetId === preset.theme.presetId;
+                    return (
+                      <button
+                        key={preset.theme.presetId}
+                        type="button"
+                        onClick={() => handleSelectThemePreset(preset.theme)}
+                        className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/10'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="text-xs font-semibold text-slate-900">
+                            {preset.name}
+                          </span>
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            {preset.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-5 h-5 rounded-full border border-slate-200"
+                            style={{ backgroundColor: preset.theme.accentColor }}
+                            title="Primary Accent"
+                          />
+                          <span
+                            className="w-5 h-5 rounded-full border border-slate-200"
+                            style={{ backgroundColor: preset.theme.accentSoft }}
+                            title="Soft Tint"
+                          />
+                          <span
+                            className="w-5 h-5 rounded-full border border-slate-200"
+                            style={{ backgroundColor: preset.theme.pageBg }}
+                            title="Page Background"
+                          />
+                          <span
+                            className="w-5 h-5 rounded-full border border-slate-200"
+                            style={{ backgroundColor: preset.theme.darkBg }}
+                            title="Dark Section"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Primary Accent Color
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={currentSiteContent.theme?.accentColor || '#4f46e5'}
+                        onChange={(e) => handleUpdateThemeColor('accentColor', e.target.value)}
+                        className="h-9 w-12 rounded border border-slate-200 cursor-pointer bg-white p-0.5"
+                      />
+                      <span className="font-mono text-xs text-slate-600">
+                        {currentSiteContent.theme?.accentColor || '#4f46e5'}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Page Background Color
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={currentSiteContent.theme?.pageBg || '#f8fafc'}
+                        onChange={(e) => handleUpdateThemeColor('pageBg', e.target.value)}
+                        className="h-9 w-12 rounded border border-slate-200 cursor-pointer bg-white p-0.5"
+                      />
+                      <span className="font-mono text-xs text-slate-600">
+                        {currentSiteContent.theme?.pageBg || '#f8fafc'}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Dark About Section Color
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={currentSiteContent.theme?.darkBg || '#0f172a'}
+                        onChange={(e) => handleUpdateThemeColor('darkBg', e.target.value)}
+                        className="h-9 w-12 rounded border border-slate-200 cursor-pointer bg-white p-0.5"
+                      />
+                      <span className="font-mono text-xs text-slate-600">
+                        {currentSiteContent.theme?.darkBg || '#0f172a'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               {/* 1. Brand, Hero & Contact Details */}
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
