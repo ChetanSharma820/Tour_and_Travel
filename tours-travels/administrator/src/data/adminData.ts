@@ -176,6 +176,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
   fleetDescription:
     'Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before reporting. Odometer readings are shared transparently at your doorstep pickup.',
+  fleetImage: '',
   aboutEyebrow: 'About Tours & Travels',
   aboutTitle: 'Built on family-run reliability since 2025.',
   aboutPara1:

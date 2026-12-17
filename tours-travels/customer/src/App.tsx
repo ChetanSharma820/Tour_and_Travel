@@ -122,6 +122,7 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
   fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
   fleetDescription:
     'Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before reporting. Odometer readings are shared transparently at your doorstep pickup.',
+  fleetImage: '',
   aboutEyebrow: 'About Tours & Travels',
   aboutTitle: 'Built on family-run reliability since 2025.',
   aboutPara1:
@@ -540,7 +541,7 @@ export function App() {
             <div className="lg:col-span-7 animate-fade-up" style={{ animationDelay: '90ms' }}>
               <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
                 <SafeImage
-                  src={HERO_IMAGE}
+                  src={siteContent.heroImage || HERO_IMAGE}
                   alt="Pearl-white luxury touring SUV cruising along a scenic Rajasthan mountain highway at golden hour"
                   fallbackTitle="Chauffeur-Driven India Highway Journeys"
                   priority
@@ -789,7 +790,7 @@ export function App() {
             <div className="lg:col-span-6">
               <div className="w-full aspect-[4/3] lg:aspect-auto lg:h-full min-h-[280px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                 <SafeImage
-                  src={FLEET_IMAGE}
+                  src={siteContent.fleetImage || FLEET_IMAGE}
                   alt="Pristine metallic silver executive touring MPV parked neatly at a limestone hotel porte-cochere"
                   fallbackTitle="Executive AC Touring Fleet"
                   className="w-full h-full object-cover"

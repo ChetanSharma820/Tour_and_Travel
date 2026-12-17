@@ -155,6 +155,7 @@ export interface SiteContent {
   fleetEyebrow: string;
   fleetTitle: string;
   fleetDescription: string;
+  fleetImage: string;
   aboutEyebrow: string;
   aboutTitle: string;
   aboutPara1: string;

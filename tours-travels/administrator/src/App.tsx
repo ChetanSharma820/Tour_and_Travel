@@ -3135,6 +3135,52 @@ export function App() {
                   />
                 </div>
 
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Hero Banner Image (Right-side photo — blank = default highway SUV)
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder="Image URL or upload file"
+                      value={currentSiteContent.heroImage}
+                      onChange={(e) => handleUpdateSiteContent('heroImage', e.target.value)}
+                      className="flex-1 min-w-[200px] h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                    <label className="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg cursor-pointer whitespace-nowrap">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          void compressImageFile(file)
+                            .then((img) => handleUpdateSiteContent('heroImage', img))
+                            .catch(() => {});
+                        }}
+                      />
+                    </label>
+                    {currentSiteContent.heroImage && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateSiteContent('heroImage', '')}
+                        className="px-3 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg cursor-pointer"
+                      >
+                        Reset Default
+                      </button>
+                    )}
+                  </div>
+                  {currentSiteContent.heroImage && (
+                    <img
+                      src={currentSiteContent.heroImage}
+                      alt="Hero Banner Preview"
+                      className="mt-2 h-24 w-44 object-cover rounded-lg border border-slate-200"
+                    />
+                  )}
+                </div>
+
                 <div className="pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -3398,6 +3444,51 @@ export function App() {
                     onChange={(e) => handleUpdateSiteContent('fleetDescription', e.target.value)}
                     className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Fleet Showcase Banner Image (Section ke right side ki photo — blank = default)
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder="Image URL or upload file"
+                      value={currentSiteContent.fleetImage}
+                      onChange={(e) => handleUpdateSiteContent('fleetImage', e.target.value)}
+                      className="flex-1 min-w-[200px] h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                    <label className="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg cursor-pointer whitespace-nowrap">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          void compressImageFile(file)
+                            .then((img) => handleUpdateSiteContent('fleetImage', img))
+                            .catch(() => {});
+                        }}
+                      />
+                    </label>
+                    {currentSiteContent.fleetImage && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateSiteContent('fleetImage', '')}
+                        className="px-3 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg cursor-pointer"
+                      >
+                        Reset Default
+                      </button>
+                    )}
+                  </div>
+                  {currentSiteContent.fleetImage && (
+                    <img
+                      src={currentSiteContent.fleetImage}
+                      alt="Fleet Banner Preview"
+                      className="mt-2 h-24 w-44 object-cover rounded-lg border border-slate-200"
+                    />
+                  )}
                 </div>
               </div>
 
