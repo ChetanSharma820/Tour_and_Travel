@@ -5,6 +5,7 @@ export type AdminTab =
   | 'drivers'
   | 'fleet'
   | 'packages'
+  | 'siteContent'
   | 'settings';
 
 export type EnquiryStatus = 'New' | 'Quoted' | 'Confirmed' | 'Cancelled';
@@ -60,6 +61,7 @@ export interface AdminVehicle {
   fuelType: string;
   odometerKm: number;
   permitExpiry: string;
+  image?: string;
   ratePerKm: number;
   localPackage8Hr: number;
   localPackageLabel?: string;
@@ -104,6 +106,23 @@ export interface AdminPackage {
   active: boolean;
 }
 
+export interface SiteContent {
+  heroEyebrow: string;
+  heroTitle: string;
+  heroDescription: string;
+  servicesTitle: string;
+  servicesDescription: string;
+  packagesTitle: string;
+  fleetTitle: string;
+  fleetDescription: string;
+  aboutTitle: string;
+  aboutPara1: string;
+  aboutPara2: string;
+  contactTitle: string;
+  contactFormDescription: string;
+  footerDescription: string;
+}
+
 export interface AdminSettings {
   dispatchPhone: string;
   dispatchEmail: string;
@@ -117,4 +136,5 @@ export interface AdminSettings {
   airportTransferPercent: number;
   tourPackageKm: number;
   tourPackageDays: number;
+  siteContent?: Partial<SiteContent>;
 }

@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS fleet_vehicles (
   fuel_type VARCHAR(32) NOT NULL DEFAULT 'Diesel',
   odometer_km INT NOT NULL DEFAULT 0,
   permit_expiry DATE NULL,
+  image TEXT DEFAULT '',
   rate_per_km INT NOT NULL,
   local_package_8hr INT NOT NULL,
   local_package_label VARCHAR(64) NOT NULL DEFAULT 'Local 8 hr / 80 km',
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS fleet_vehicles (
 );
 
 ALTER TABLE fleet_vehicles ADD COLUMN IF NOT EXISTS local_package_label VARCHAR(64) NOT NULL DEFAULT 'Local 8 hr / 80 km';
+ALTER TABLE fleet_vehicles ADD COLUMN IF NOT EXISTS image TEXT DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_fleet_assigned_driver ON fleet_vehicles (assigned_driver_id);
 
@@ -128,13 +130,15 @@ CREATE TABLE IF NOT EXISTS dispatch_settings (
   default_outstation_km INT NOT NULL DEFAULT 280,
   airport_transfer_percent INT NOT NULL DEFAULT 58,
   tour_package_km INT NOT NULL DEFAULT 750,
-  tour_package_days INT NOT NULL DEFAULT 3
+  tour_package_days INT NOT NULL DEFAULT 3,
+  site_content JSONB NOT NULL DEFAULT '{}'::jsonb
 );
 
 ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS default_outstation_km INT NOT NULL DEFAULT 280;
 ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS airport_transfer_percent INT NOT NULL DEFAULT 58;
 ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS tour_package_km INT NOT NULL DEFAULT 750;
 ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS tour_package_days INT NOT NULL DEFAULT 3;
+ALTER TABLE dispatch_settings ADD COLUMN IF NOT EXISTS site_content JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- Ensure API server using publishable/anon key can read & write via PostgREST
 -- (When switching to service_role key in production, you can enable RLS policies)

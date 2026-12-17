@@ -69,6 +69,7 @@ export interface FleetVehicle {
   features: string[];
   featured?: boolean;
   silhouetteType: VehicleSilhouetteType;
+  image?: string;
 }
 
 export interface RouteDistanceInfo {
@@ -126,6 +127,23 @@ export interface SavedEnquiry {
   passengers: number;
   estimatedFare?: number;
   notes: string;
+}
+
+export interface SiteContent {
+  heroEyebrow: string;
+  heroTitle: string;
+  heroDescription: string;
+  servicesTitle: string;
+  servicesDescription: string;
+  packagesTitle: string;
+  fleetTitle: string;
+  fleetDescription: string;
+  aboutTitle: string;
+  aboutPara1: string;
+  aboutPara2: string;
+  contactTitle: string;
+  contactFormDescription: string;
+  footerDescription: string;
 }
 
 export interface FareRules {

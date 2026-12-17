@@ -112,6 +112,7 @@ const fromFleet = (r: Record<string, unknown>): AdminVehicle => ({
   fuelType: String(r.fuel_type || 'Diesel'),
   odometerKm: Number(r.odometer_km) || 0,
   permitExpiry: String(r.permit_expiry || ''),
+  image: String(r.image || ''),
   ratePerKm: Number(r.rate_per_km) || 0,
   localPackage8Hr: Number(r.local_package_8hr) || 0,
   localPackageLabel: String(r.local_package_label || 'Local 8 hr / 80 km'),
@@ -133,6 +134,7 @@ const toFleet = (c: Partial<AdminVehicle>) => {
   if ('fuelType' in c) out.fuel_type = c.fuelType;
   if ('odometerKm' in c) out.odometer_km = c.odometerKm;
   if ('permitExpiry' in c) out.permit_expiry = c.permitExpiry || null;
+  if ('image' in c) out.image = c.image || '';
   if ('ratePerKm' in c) out.rate_per_km = c.ratePerKm;
   if ('localPackage8Hr' in c) out.local_package_8hr = c.localPackage8Hr;
   if ('localPackageLabel' in c) out.local_package_label = c.localPackageLabel || 'Local 8 hr / 80 km';
@@ -327,6 +329,10 @@ export const db = {
       airportTransferPercent: Number(r.airport_transfer_percent) || 58,
       tourPackageKm: Number(r.tour_package_km) || 750,
       tourPackageDays: Number(r.tour_package_days) || 3,
+      siteContent:
+        r.site_content && typeof r.site_content === 'object'
+          ? (r.site_content as AdminSettings['siteContent'])
+          : {},
     };
   },
   saveSettings: async (s: AdminSettings) =>
@@ -345,6 +351,7 @@ export const db = {
         airport_transfer_percent: s.airportTransferPercent,
         tour_package_km: s.tourPackageKm,
         tour_package_days: s.tourPackageDays,
+        site_content: s.siteContent || {},
       }),
     }),
 };

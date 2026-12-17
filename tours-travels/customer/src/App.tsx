@@ -16,8 +16,8 @@ import { SafeImage } from './components/SafeImage';
 import { VehicleSilhouette } from './components/VehicleSilhouette';
 import {
   fetchActivePackagesFromDb,
-  fetchFareRulesFromDb,
   fetchFleetFromDb,
+  fetchSiteSettingsFromDb,
   insertEnquiryToDb,
   isSupabaseConfigured,
 } from './lib/supabaseDb';
@@ -51,8 +51,33 @@ import type {
   FleetVehicle,
   PackageCategory,
   SavedEnquiry,
+  SiteContent,
   TourPackage,
 } from './types';
+
+const DEFAULT_SITE_CONTENT: SiteContent = {
+  heroEyebrow: 'Pan-India Commercial Permit · Jaipur & Delhi NCR Dispatch',
+  heroTitle: 'Chauffeur-driven road journeys across India, planned without friction.',
+  heroDescription:
+    'Reliable outstation sedans, Toyota Innova Crystas, Force Urbanias, and tailor-made holiday circuits backed by verified highway chauffeurs and upfront per-kilometre tariffs.',
+  servicesTitle: 'Four travel services built around punctual dispatch and honest billing.',
+  servicesDescription:
+    'Whether booking a single airport pickup or a 10-day family circuit, one coordinator handles your itinerary end-to-end.',
+  packagesTitle: 'Curated India itineraries with private AC vehicles.',
+  fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
+  fleetDescription:
+    'Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before reporting. Odometer readings are shared transparently at your doorstep pickup.',
+  aboutTitle: 'Built on family-run reliability since 2025.',
+  aboutPara1:
+    'Started with three commercial sedans in Jaipur, Tours & Travels now coordinates private road journeys, corporate delegations, and wedding logistics across Rajasthan, Delhi NCR, Uttar Pradesh, and the Himachal corridor.',
+  aboutPara2:
+    'Unlike aggregator apps that reassign drivers last minute, we assign your chauffeur and vehicle registration at least four hours prior to pickup—backed by a live 24/7 dispatch team that answers the phone in seconds.',
+  contactTitle: 'Everything you need to know before booking.',
+  contactFormDescription:
+    'Share your cities, travel dates, or wedding fleet requirement and receive a written tariff sheet within 15 minutes.',
+  footerDescription:
+    'Commercial outstation cab rentals, 24/7 airport transfers, Force Urbanias, and tailored India tour packages operating from Jaipur and Delhi NCR.',
+};
 
 const STORAGE_KEY = 'surya_travels_enquiries_v1';
 
@@ -77,6 +102,7 @@ export function App() {
     isSupabaseConfigured ? [] : FLEET_VEHICLES
   );
   const [fareRules, setFareRules] = useState<FareRules | undefined>(undefined);
+  const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
@@ -111,14 +137,27 @@ export function App() {
     const syncCatalog = async () => {
       if (document.hidden) return;
       try {
-        const [remotePkgs, remoteFleet, remoteRules] = await Promise.all([
+        const [remotePkgs, remoteFleet, remoteSettings] = await Promise.all([
           fetchActivePackagesFromDb(),
           fetchFleetFromDb(),
-          fetchFareRulesFromDb(),
+          fetchSiteSettingsFromDb(),
         ]);
-        if (remoteRules) {
+        if (remoteSettings) {
           setFareRules((prev) =>
-            JSON.stringify(prev) === JSON.stringify(remoteRules) ? prev : remoteRules
+            JSON.stringify(prev) === JSON.stringify(remoteSettings.fareRules)
+              ? prev
+              : remoteSettings.fareRules
+          );
+          const mergedContent: SiteContent = {
+            ...DEFAULT_SITE_CONTENT,
+            ...Object.fromEntries(
+              Object.entries(remoteSettings.siteContent || {}).filter(
+                ([, v]) => typeof v === 'string' && v.trim() !== ''
+              )
+            ),
+          };
+          setSiteContent((prev) =>
+            JSON.stringify(prev) === JSON.stringify(mergedContent) ? prev : mergedContent
           );
         }
         const pkgHash = JSON.stringify(remotePkgs);
@@ -203,6 +242,7 @@ export function App() {
                 'Outstation highway tours, family trips & airport transfers',
               features: v.features || base?.features || ['AC', 'GPS Tracked', 'Clean Cabin'],
               silhouetteType: v.silhouetteType || base?.silhouetteType || 'suv',
+              image: v.image && v.image.trim() ? v.image : undefined,
             };
           });
           setLiveFleet(mapped);
@@ -345,18 +385,16 @@ export function App() {
             <div className="lg:col-span-5 flex flex-col justify-between py-1 animate-fade-up">
               <div>
                 <p className="text-xs font-medium text-slate-500 mb-4">
-                  Pan-India Commercial Permit · Jaipur &amp; Delhi NCR Dispatch
+                  {siteContent.heroEyebrow}
                 </p>
                 <h1
                   className="font-editorial font-bold text-slate-900 tracking-tight leading-[1.08]"
                   style={{ fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)' }}
                 >
-                  Chauffeur-driven road journeys across India, planned without friction.
+                  {siteContent.heroTitle}
                 </h1>
                 <p className="mt-5 text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-[50ch]">
-                  Reliable outstation sedans, Toyota Innova Crystas, Force Urbanias, and tailor-made
-                  holiday circuits backed by verified highway chauffeurs and upfront per-kilometre
-                  tariffs.
+                  {siteContent.heroDescription}
                 </p>
               </div>
 
@@ -415,12 +453,11 @@ export function App() {
             <div className="max-w-2xl">
               <p className="text-xs font-medium text-amber-800 mb-2">Our Specialities</p>
               <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                Four travel services built around punctual dispatch and honest billing.
+                {siteContent.servicesTitle}
               </h2>
             </div>
             <p className="text-sm text-slate-600 max-w-sm">
-              Whether booking a single airport pickup or a 10-day family circuit, one coordinator
-              handles your itinerary end-to-end.
+              {siteContent.servicesDescription}
             </p>
           </div>
 
@@ -476,7 +513,7 @@ export function App() {
               <div className="max-w-2xl">
                 <p className="text-xs font-medium text-amber-800 mb-2">Holiday Packages &amp; Trips</p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                  Curated India itineraries with private AC vehicles.
+                  {siteContent.packagesTitle}
                 </h2>
               </div>
 
@@ -586,11 +623,10 @@ export function App() {
               <div>
                 <p className="text-xs font-medium text-amber-800 mb-2">Fleet &amp; Vehicle Rentals</p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                  Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.
+                  {siteContent.fleetTitle}
                 </h2>
                 <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before
-                  reporting. Odometer readings are shared transparently at your doorstep pickup.
+                  {siteContent.fleetDescription}
                 </p>
               </div>
 
@@ -679,9 +715,20 @@ export function App() {
                       <span className="font-mono tabular-nums">{vehicle.seats}</span>
                     </div>
 
-                    <div className="py-3 px-2 bg-[#f8f9fa] rounded-lg mb-5">
-                      <VehicleSilhouette type={vehicle.silhouetteType} />
-                    </div>
+                    {vehicle.image ? (
+                      <div className="overflow-hidden rounded-lg mb-5 bg-[#f8f9fa] aspect-[16/9]">
+                        <SafeImage
+                          src={vehicle.image}
+                          alt={vehicle.name}
+                          fallbackTitle={vehicle.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="py-3 px-2 bg-[#f8f9fa] rounded-lg mb-5">
+                        <VehicleSilhouette type={vehicle.silhouetteType} />
+                      </div>
+                    )}
 
                     <h4 className="text-lg font-semibold text-slate-900">{vehicle.name}</h4>
                     <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{vehicle.idealFor}</p>
@@ -748,20 +795,12 @@ export function App() {
                   About Tours &amp; Travels
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                  Built on family-run reliability since 2025.
+                  {siteContent.aboutTitle}
                 </h2>
               </div>
               <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed tracking-[0.01em]">
-                <p>
-                  Started with three commercial sedans in Jaipur, Tours &amp; Travels now
-                  coordinates private road journeys, corporate delegations, and wedding logistics
-                  across Rajasthan, Delhi NCR, Uttar Pradesh, and the Himachal corridor.
-                </p>
-                <p>
-                  Unlike aggregator apps that reassign drivers last minute, we assign your
-                  chauffeur and vehicle registration at least four hours prior to pickup—backed by a
-                  live 24/7 dispatch team that answers the phone in seconds.
-                </p>
+                <p>{siteContent.aboutPara1}</p>
+                <p>{siteContent.aboutPara2}</p>
               </div>
             </div>
 
@@ -805,7 +844,7 @@ export function App() {
             <div className="lg:col-span-6">
               <p className="text-xs font-medium text-amber-800 mb-2">Common Questions</p>
               <h2 className="font-editorial text-3xl font-bold text-slate-900 tracking-tight mb-8">
-                Everything you need to know before booking.
+                {siteContent.contactTitle}
               </h2>
 
               <div className="divide-y divide-slate-200 border-y border-slate-200">
@@ -879,8 +918,7 @@ export function App() {
                   Send a Trip Inquiry
                 </h3>
                 <p className="mt-1.5 text-sm text-slate-600">
-                  Share your cities, travel dates, or wedding fleet requirement and receive a written
-                  tariff sheet within 15 minutes.
+                  {siteContent.contactFormDescription}
                 </p>
 
                 {ctReference ? (
@@ -1041,8 +1079,7 @@ export function App() {
                 Tours &amp; Travels
               </a>
               <p className="mt-3 text-xs text-slate-600 leading-relaxed max-w-xs">
-                Commercial outstation cab rentals, 24/7 airport transfers, Force Urbanias, and
-                tailored India tour packages operating from Jaipur and Delhi NCR.
+                {siteContent.footerDescription}
               </p>
             </div>
 

@@ -5,6 +5,7 @@ import type {
   AdminSettings,
   AdminVehicle,
   CarTripLog,
+  SiteContent,
 } from '../types';
 
 export const INITIAL_ENQUIRIES: AdminEnquiry[] = [
@@ -114,6 +115,30 @@ export const INITIAL_PACKAGES: AdminPackage[] = [
     active: true,
   },
 ];
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  heroEyebrow: 'Pan-India Commercial Permit · Jaipur & Delhi NCR Dispatch',
+  heroTitle: 'Chauffeur-driven road journeys across India, planned without friction.',
+  heroDescription:
+    'Reliable outstation sedans, Toyota Innova Crystas, Force Urbanias, and tailor-made holiday circuits backed by verified highway chauffeurs and upfront per-kilometre tariffs.',
+  servicesTitle: 'Four travel services built around punctual dispatch and honest billing.',
+  servicesDescription:
+    'Whether booking a single airport pickup or a 10-day family circuit, one coordinator handles your itinerary end-to-end.',
+  packagesTitle: 'Curated India itineraries with private AC vehicles.',
+  fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
+  fleetDescription:
+    'Every vehicle in our garage undergoes pre-trip brake, tyre, and AC checks before reporting. Odometer readings are shared transparently at your doorstep pickup.',
+  aboutTitle: 'Built on family-run reliability since 2025.',
+  aboutPara1:
+    'Started with three commercial sedans in Jaipur, Tours & Travels now coordinates private road journeys, corporate delegations, and wedding logistics across Rajasthan, Delhi NCR, Uttar Pradesh, and the Himachal corridor.',
+  aboutPara2:
+    'Unlike aggregator apps that reassign drivers last minute, we assign your chauffeur and vehicle registration at least four hours prior to pickup—backed by a live 24/7 dispatch team that answers the phone in seconds.',
+  contactTitle: 'Everything you need to know before booking.',
+  contactFormDescription:
+    'Share your cities, travel dates, or wedding fleet requirement and receive a written tariff sheet within 15 minutes.',
+  footerDescription:
+    'Commercial outstation cab rentals, 24/7 airport transfers, Force Urbanias, and tailored India tour packages operating from Jaipur and Delhi NCR.',
+};
 
 export const INITIAL_SETTINGS: AdminSettings = {
   dispatchPhone: '+91 98290 44120',

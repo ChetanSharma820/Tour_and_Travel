@@ -1,4 +1,4 @@
-import type { FareRules, FleetVehicle, SavedEnquiry, TourPackage } from '../types';
+import type { FareRules, FleetVehicle, SavedEnquiry, SiteContent, TourPackage } from '../types';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || '';
@@ -67,7 +67,31 @@ export async function fetchFleetFromDb(): Promise<Array<Partial<FleetVehicle>>> 
     driverAllowancePerDay: Number(r.driver_allowance_per_day) || 0,
     idealFor: String(r.ideal_for || ''),
     silhouetteType: (r.silhouette_type as FleetVehicle['silhouetteType']) || 'suv',
+    image: r.image ? String(r.image) : undefined,
   }));
+}
+
+export async function fetchSiteSettingsFromDb(): Promise<{
+  fareRules: FareRules;
+  siteContent: Partial<SiteContent>;
+} | null> {
+  const rows = await sbFetch<Array<Record<string, unknown>>>('dispatch_settings?id=eq.1&select=*');
+  const r = rows && rows[0];
+  if (!r) return null;
+  return {
+    fareRules: {
+      minOutstationKmPerDay: Number(r.min_outstation_km_per_day) || 250,
+      defaultOutstationKm: Number(r.default_outstation_km) || 280,
+      airportTransferPercent: Number(r.airport_transfer_percent) || 58,
+      tourPackageKm: Number(r.tour_package_km) || 750,
+      tourPackageDays: Number(r.tour_package_days) || 3,
+      airportWaitBufferMin: Number(r.airport_wait_buffer_min) || 45,
+    },
+    siteContent:
+      r.site_content && typeof r.site_content === 'object'
+        ? (r.site_content as Partial<SiteContent>)
+        : {},
+  };
 }
 
 export async function fetchFareRulesFromDb(): Promise<FareRules | null> {

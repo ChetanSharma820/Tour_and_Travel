@@ -8,6 +8,7 @@ import {
   Copy,
   Edit3,
   ExternalLink,
+  FileText,
   LayoutDashboard,
   MapPin,
   MessageCircle,
@@ -22,7 +23,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { INITIAL_SETTINGS } from './data/adminData';
+import { DEFAULT_SITE_CONTENT, INITIAL_SETTINGS } from './data/adminData';
 import { db, isSupabaseConfigured } from './lib/supabaseDb';
 import type {
   AdminDriver,
@@ -34,6 +35,7 @@ import type {
   CarTripLog,
   DriverStatus,
   EnquiryStatus,
+  SiteContent,
   TripPaymentStatus,
   VehicleStatus,
 } from './types';
@@ -243,6 +245,8 @@ export function App() {
   const [carSeats, setCarSeats] = useState('6+1 Passengers');
   const [carRate, setCarRate] = useState(19);
   const [carDriverId, setCarDriverId] = useState<string>('');
+  const [carImage, setCarImage] = useState('');
+  const [contentSaved, setContentSaved] = useState(false);
 
   // Package Add
   const [showAddPackage, setShowAddPackage] = useState(false);
@@ -603,6 +607,7 @@ export function App() {
       fuelType: 'Diesel',
       odometerKm: 0,
       permitExpiry: '2027-12-31',
+      image: carImage.trim(),
       ratePerKm: Number(carRate) || 15,
       localPackage8Hr: 2500,
       localPackageLabel: 'Local 8 hr / 80 km',
@@ -614,6 +619,7 @@ export function App() {
     setCarName('');
     setCarReg('');
     setCarDriverId('');
+    setCarImage('');
     setShowAddCar(false);
   };
 
@@ -693,6 +699,48 @@ export function App() {
     setTimeout(() => setSettingsSaved(false), 2000);
   };
 
+  const currentSiteContent: SiteContent = useMemo(
+    () => ({
+      ...DEFAULT_SITE_CONTENT,
+      ...(settings.siteContent || {}),
+    }),
+    [settings.siteContent]
+  );
+
+  const handleUpdateSiteContent = (field: keyof SiteContent, value: string) => {
+    setSettings((prev) => ({
+      ...prev,
+      siteContent: {
+        ...DEFAULT_SITE_CONTENT,
+        ...(prev.siteContent || {}),
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleSaveSiteContent = (e: FormEvent) => {
+    e.preventDefault();
+    const updated: AdminSettings = {
+      ...settings,
+      siteContent: currentSiteContent,
+    };
+    setSettings(updated);
+    if (isSupabaseConfigured) void db.saveSettings(updated).catch(() => {});
+    setContentSaved(true);
+    setTimeout(() => setContentSaved(false), 2000);
+  };
+
+  const handleResetSiteContent = () => {
+    const updated: AdminSettings = {
+      ...settings,
+      siteContent: DEFAULT_SITE_CONTENT,
+    };
+    setSettings(updated);
+    if (isSupabaseConfigured) void db.saveSettings(updated).catch(() => {});
+    setContentSaved(true);
+    setTimeout(() => setContentSaved(false), 2000);
+  };
+
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: 'Dispatch Overview', icon: LayoutDashboard },
     { id: 'enquiries', label: 'Booking Enquiries', icon: ClipboardList },
@@ -700,6 +748,7 @@ export function App() {
     { id: 'drivers', label: 'Drivers & Reports', icon: UserCheck },
     { id: 'fleet', label: 'Fleet & Car Details', icon: Car },
     { id: 'packages', label: 'Tour Packages', icon: Package },
+    { id: 'siteContent', label: 'Page Descriptions', icon: FileText },
     { id: 'settings', label: 'Tariff & Settings', icon: Settings },
   ];
 
@@ -2228,6 +2277,37 @@ export function App() {
                       ))}
                     </select>
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                    <input
+                      type="url"
+                      placeholder="Car Image URL (optional — leave blank for silhouette)"
+                      value={carImage}
+                      onChange={(e) => setCarImage(e.target.value)}
+                      className="sm:col-span-2 h-9 px-3 text-xs border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                    />
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex items-center justify-center h-9 px-3 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg cursor-pointer whitespace-nowrap">
+                        Upload Car Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            void compressImageFile(file).then(setCarImage).catch(() => {});
+                          }}
+                        />
+                      </label>
+                      {carImage && (
+                        <img
+                          src={carImage}
+                          alt="Car Preview"
+                          className="h-9 w-12 object-cover rounded border border-slate-200"
+                        />
+                      )}
+                    </div>
+                  </div>
                   <button
                     type="submit"
                     className="px-4 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-lg cursor-pointer"
@@ -2376,6 +2456,47 @@ export function App() {
                             value={assignedDriver ? assignedDriver.phone : '—'}
                             className="w-full h-9 px-2.5 text-xs font-mono border border-slate-200 rounded-lg bg-slate-100 text-slate-600"
                           />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 items-center border-t border-slate-100">
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] text-slate-500 mb-1">
+                            Car Image URL (Customer Fleet Card)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Paste image URL or upload (blank = car silhouette)"
+                            value={vehicle.image || ''}
+                            onChange={(e) =>
+                              handleUpdateVehicle(vehicle.id, { image: e.target.value })
+                            }
+                            className="w-full h-9 px-2.5 text-xs border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                          />
+                        </div>
+                        <div className="flex items-end gap-2 pt-4">
+                          <label className="inline-flex items-center justify-center h-9 px-3 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg cursor-pointer whitespace-nowrap">
+                            Upload
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                void compressImageFile(file)
+                                  .then((img) => handleUpdateVehicle(vehicle.id, { image: img }))
+                                  .catch(() => {});
+                              }}
+                            />
+                          </label>
+                          {vehicle.image && (
+                            <img
+                              src={vehicle.image}
+                              alt={vehicle.name}
+                              className="h-9 w-12 object-cover rounded border border-slate-200 shrink-0"
+                            />
+                          )}
                         </div>
                       </div>
 
@@ -2711,6 +2832,238 @@ export function App() {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* SITE CONTENT / DESCRIPTIONS TAB */}
+          {activeTab === 'siteContent' && (
+            <form onSubmit={handleSaveSiteContent} className="space-y-5 max-w-4xl">
+              <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-editorial text-xl font-bold text-slate-900">
+                    Customer Page Descriptions &amp; Headings
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Har box me exact section ka naam likha hai jahan wo text Customer website par
+                    dikhayi deta hai.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleResetSiteContent}
+                    className="px-4 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Reset to Default
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Save Page Descriptions
+                  </button>
+                </div>
+              </div>
+
+              {contentSaved && (
+                <div className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg">
+                  <Check className="w-4 h-4" />
+                  Customer page descriptions saved &amp; synced!
+                </div>
+              )}
+
+              {/* 1. Hero Section */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  1. HERO SECTION (Top Banner — Page ke Sabse Upar)
+                </p>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Top Badge / Subtitle (Hero ke upar chota text)
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.heroEyebrow}
+                    onChange={(e) => handleUpdateSiteContent('heroEyebrow', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Main Hero Headline (Sabse Badi Heading)
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.heroTitle}
+                    onChange={(e) => handleUpdateSiteContent('heroTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Hero Description (Headline ke neeche wala paragraph)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.heroDescription}
+                    onChange={(e) => handleUpdateSiteContent('heroDescription', e.target.value)}
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+              </div>
+
+              {/* 2. Specialities / Services Section */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  2. OUR SPECIALITIES SECTION (4 Service Cards ke Upar)
+                </p>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Specialities Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.servicesTitle}
+                    onChange={(e) => handleUpdateSiteContent('servicesTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Specialities Right-Side Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.servicesDescription}
+                    onChange={(e) =>
+                      handleUpdateSiteContent('servicesDescription', e.target.value)
+                    }
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+              </div>
+
+              {/* 3. Tour Packages & 4. Fleet Section */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  3. TOUR PACKAGES &amp; 4. FLEET SECTIONS
+                </p>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Holiday Packages Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.packagesTitle}
+                    onChange={(e) => handleUpdateSiteContent('packagesTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Fleet &amp; Vehicle Rentals Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.fleetTitle}
+                    onChange={(e) => handleUpdateSiteContent('fleetTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Fleet Section Description (Car photo ke left side me)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.fleetDescription}
+                    onChange={(e) => handleUpdateSiteContent('fleetDescription', e.target.value)}
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+              </div>
+
+              {/* 5. About Us Section */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  5. ABOUT US SECTION (Dark Navy Section)
+                </p>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    About Us Main Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.aboutTitle}
+                    onChange={(e) => handleUpdateSiteContent('aboutTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    About Paragraph 1
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.aboutPara1}
+                    onChange={(e) => handleUpdateSiteContent('aboutPara1', e.target.value)}
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    About Paragraph 2
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.aboutPara2}
+                    onChange={(e) => handleUpdateSiteContent('aboutPara2', e.target.value)}
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+              </div>
+
+              {/* 6. Contact & 7. Footer */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <p className="font-mono text-xs font-semibold text-amber-800">
+                  6. CONTACT SECTION &amp; 7. FOOTER (Page ke Neeche)
+                </p>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    FAQ &amp; Contact Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={currentSiteContent.contactTitle}
+                    onChange={(e) => handleUpdateSiteContent('contactTitle', e.target.value)}
+                    className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Send a Trip Inquiry — Form Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.contactFormDescription}
+                    onChange={(e) =>
+                      handleUpdateSiteContent('contactFormDescription', e.target.value)
+                    }
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Footer Brand Description (Sabse Neeche Left Column)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={currentSiteContent.footerDescription}
+                    onChange={(e) => handleUpdateSiteContent('footerDescription', e.target.value)}
+                    className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
+                  />
+                </div>
+              </div>
+            </form>
           )}
 
           {/* SETTINGS TAB */}
