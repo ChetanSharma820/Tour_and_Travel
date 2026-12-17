@@ -1,8 +1,10 @@
-import { type FormEvent, lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Mail,
   MapPin,
   MessageSquare,
@@ -196,6 +198,14 @@ export function App() {
   const [ctError, setCtError] = useState('');
   const [ctReference, setCtReference] = useState<string | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const feedbackScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollFeedback = (dir: 'left' | 'right') => {
+    const el = feedbackScrollRef.current;
+    if (!el) return;
+    const step = Math.max(300, el.clientWidth * 0.75);
+    el.scrollBy({ left: dir === 'left' ? -step : step, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     let rafId = 0;
@@ -1026,10 +1036,39 @@ export function App() {
             </div>
 
             <div className="pt-12">
-              <p className="text-xs font-medium text-slate-400 mb-6">Recent Traveller Feedback</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <p className="text-xs font-medium text-slate-400">
+                  Recent Traveller Feedback ({siteContent.testimonials.length})
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollFeedback('left')}
+                    aria-label="Scroll feedback left"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollFeedback('right')}
+                    aria-label="Scroll feedback right"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div
+                ref={feedbackScrollRef}
+                className="custom-scrollbar flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth"
+              >
                 {siteContent.testimonials.map((item, idx) => (
-                  <Reveal key={item.id} delayMs={idx * 80}>
+                  <Reveal
+                    key={item.id}
+                    delayMs={idx * 60}
+                    className="min-w-[85%] sm:min-w-[47%] lg:min-w-[32%] shrink-0 snap-start"
+                  >
                     <figure className="h-full bg-slate-800/50 backdrop-blur-xs border border-slate-700/70 hover:border-amber-500/40 rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1">
                       <blockquote className="text-sm text-slate-200 leading-relaxed">
                         “{item.quote}”
@@ -1056,7 +1095,7 @@ export function App() {
                 {siteContent.contactTitle}
               </h2>
 
-              <div className="divide-y divide-slate-200 border-y border-slate-200">
+              <div className="custom-scrollbar max-h-[420px] overflow-y-auto pr-2 divide-y divide-slate-200 border-y border-slate-200">
                 {siteContent.faqs.map((faq) => {
                   const isOpen = openFaqId === faq.id;
                   return (
@@ -1084,6 +1123,11 @@ export function App() {
                   );
                 })}
               </div>
+              {siteContent.faqs.length > 4 && (
+                <p className="mt-2 text-[11px] text-slate-400">
+                  Scroll inside the list to view all {siteContent.faqs.length} questions.
+                </p>
+              )}
 
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                 <div>
