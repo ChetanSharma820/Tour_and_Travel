@@ -124,6 +124,40 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   servicesTitle: 'Four travel services built around punctual dispatch and honest billing.',
   servicesDescription:
     'Whether booking a single airport pickup or a 10-day family circuit, one coordinator handles your itinerary end-to-end.',
+  serviceCards: [
+    {
+      number: '01.',
+      id: 'outstation',
+      title: 'Outstation Chauffeur Drives',
+      description:
+        'Intercity round-trips and one-way highway drops across Rajasthan, Delhi NCR, Uttar Pradesh, Himachal, and Gujarat with uniformed commercial chauffeurs and upfront per-kilometre billing.',
+      deliverable: 'GPS-tracked AC fleet · Transparent km logs · Zero hidden night-halt surprises',
+    },
+    {
+      number: '02.',
+      id: 'airport',
+      title: '24/7 Airport & Rail Transfers',
+      description:
+        'Flight-tracked terminal pickups and timely drops at IGI Delhi, Jaipur International, Udaipur, and Agra with complimentary 45-minute buffer waiting on flight delays.',
+      deliverable: 'Fixed terminal fare · Name-placard meet & greet · 24/7 dispatch desk',
+    },
+    {
+      number: '03.',
+      id: 'local',
+      title: 'Local Sightseeing & Wedding Convoys',
+      description:
+        'Flexible 8-hour/80-km and 12-hour/120-km city charters for family sightseeing, corporate delegations, and coordinated destination wedding guest transport.',
+      deliverable: 'Dedicated fleet coordinator · Clean floral-ready cars · Multi-car dispatch',
+    },
+    {
+      number: '04.',
+      id: 'packages',
+      title: 'Custom India Holiday Packages',
+      description:
+        'End-to-end family vacations, heritage circuits, and spiritual yatras bundling private AC transport, vetted heritage stays, breakfast plans, and local licensed guides.',
+      deliverable: 'Tailored day-by-day itineraries · Verified 3★ to 5★ stays · Single point of contact',
+    },
+  ],
   packagesTitle: 'Curated India itineraries with private AC vehicles.',
   fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
   fleetDescription:

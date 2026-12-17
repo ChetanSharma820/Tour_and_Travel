@@ -63,6 +63,40 @@ const DEFAULT_SITE_CONTENT: SiteContent = {
   servicesTitle: 'Four travel services built around punctual dispatch and honest billing.',
   servicesDescription:
     'Whether booking a single airport pickup or a 10-day family circuit, one coordinator handles your itinerary end-to-end.',
+  serviceCards: [
+    {
+      number: '01.',
+      id: 'outstation',
+      title: 'Outstation Chauffeur Drives',
+      description:
+        'Intercity round-trips and one-way highway drops across Rajasthan, Delhi NCR, Uttar Pradesh, Himachal, and Gujarat with uniformed commercial chauffeurs and upfront per-kilometre billing.',
+      deliverable: 'GPS-tracked AC fleet · Transparent km logs · Zero hidden night-halt surprises',
+    },
+    {
+      number: '02.',
+      id: 'airport',
+      title: '24/7 Airport & Rail Transfers',
+      description:
+        'Flight-tracked terminal pickups and timely drops at IGI Delhi, Jaipur International, Udaipur, and Agra with complimentary 45-minute buffer waiting on flight delays.',
+      deliverable: 'Fixed terminal fare · Name-placard meet & greet · 24/7 dispatch desk',
+    },
+    {
+      number: '03.',
+      id: 'local',
+      title: 'Local Sightseeing & Wedding Convoys',
+      description:
+        'Flexible 8-hour/80-km and 12-hour/120-km city charters for family sightseeing, corporate delegations, and coordinated destination wedding guest transport.',
+      deliverable: 'Dedicated fleet coordinator · Clean floral-ready cars · Multi-car dispatch',
+    },
+    {
+      number: '04.',
+      id: 'packages',
+      title: 'Custom India Holiday Packages',
+      description:
+        'End-to-end family vacations, heritage circuits, and spiritual yatras bundling private AC transport, vetted heritage stays, breakfast plans, and local licensed guides.',
+      deliverable: 'Tailored day-by-day itineraries · Verified 3★ to 5★ stays · Single point of contact',
+    },
+  ],
   packagesTitle: 'Curated India itineraries with private AC vehicles.',
   fleetTitle: 'Sanitized AC vehicles for every group size, from solo sedans to 45-seater coaches.',
   fleetDescription:
@@ -148,6 +182,23 @@ export function App() {
               ? prev
               : remoteSettings.fareRules
           );
+          const remoteCards = Array.isArray(remoteSettings.siteContent?.serviceCards)
+            ? remoteSettings.siteContent!.serviceCards
+            : [];
+          const mergedServiceCards = DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => {
+            const remoteCard = remoteCards[idx];
+            if (!remoteCard) return defCard;
+            return {
+              ...defCard,
+              title: remoteCard.title?.trim() ? remoteCard.title : defCard.title,
+              description: remoteCard.description?.trim()
+                ? remoteCard.description
+                : defCard.description,
+              deliverable: remoteCard.deliverable?.trim()
+                ? remoteCard.deliverable
+                : defCard.deliverable,
+            };
+          });
           const mergedContent: SiteContent = {
             ...DEFAULT_SITE_CONTENT,
             ...Object.fromEntries(
@@ -155,6 +206,7 @@ export function App() {
                 ([, v]) => typeof v === 'string' && v.trim() !== ''
               )
             ),
+            serviceCards: mergedServiceCards,
           };
           setSiteContent((prev) =>
             JSON.stringify(prev) === JSON.stringify(mergedContent) ? prev : mergedContent
@@ -185,9 +237,9 @@ export function App() {
                 Array.isArray(p.routeStops) && p.routeStops.length > 0
                   ? p.routeStops
                   : (p.region || 'Jaipur · Agra')
-                      .split(/[·,->]/)
-                      .map((s) => s.trim())
-                      .filter(Boolean);
+                    .split(/[·,->]/)
+                    .map((s) => s.trim())
+                    .filter(Boolean);
               return {
                 id: p.id || `pkg-${Date.now()}`,
                 title: p.title || 'Custom India Tour',
@@ -462,7 +514,12 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {SERVICES.map((service, idx) => (
+            {SERVICES.map((service, idx) => {
+              const cardContent =
+                siteContent.serviceCards?.find((c) => c.id === service.id) ||
+                siteContent.serviceCards?.[idx] ||
+                service;
+              return (
               <Reveal
                 key={service.id}
                 delayMs={idx * 70}
@@ -474,22 +531,22 @@ export function App() {
                       {service.number}
                     </p>
                     <h3 className="text-xl font-semibold text-slate-900 tracking-tight">
-                      {service.title}
+                      {cardContent.title}
                     </h3>
                     <p className="mt-3 text-sm text-slate-600 leading-relaxed max-w-[64ch]">
-                      {service.description}
+                      {cardContent.description}
                     </p>
                   </div>
 
                   <div className="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-xs text-slate-500">{service.deliverable}</p>
+                    <p className="text-xs text-slate-500">{cardContent.deliverable}</p>
                     <button
                       type="button"
                       onClick={() =>
                         openBookingWithDraft({
                           tripType: service.tripType,
                           pickup: 'Jaipur',
-                          destination: service.title,
+                          destination: cardContent.title,
                           travelDate: '',
                           vehicleName: 'Toyota Innova Crysta',
                         })
@@ -502,7 +559,8 @@ export function App() {
                   </div>
                 </article>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -532,8 +590,8 @@ export function App() {
                       aria-selected={active}
                       onClick={() => setPkgFilter(category)}
                       className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${active
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       {category}
@@ -550,66 +608,66 @@ export function App() {
                 </div>
               ) : (
                 filteredPackages.map((pkg, idx) => (
-                <Reveal key={pkg.id} delayMs={(idx % 3) * 70}>
-                  <article className="h-full bg-[#f8f9fa] border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTour(pkg)}
-                        className="block w-full aspect-[4/3] overflow-hidden text-left cursor-pointer group"
-                      >
-                        {pkg.image ? (
-                          <SafeImage
-                            src={pkg.image}
-                            alt={pkg.imageAlt}
-                            fallbackTitle={pkg.title}
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <RouteMapCard
-                            stops={pkg.routeStops}
-                            region={pkg.region}
-                            duration={pkg.duration}
-                          />
-                        )}
-                      </button>
-
-                      <div className="p-6">
-                        <p className="text-xs text-slate-500">
-                          {pkg.duration} · {pkg.category}
-                          {pkg.vehicleClass ? ` · ${pkg.vehicleClass}` : ''}
-                        </p>
-                        <h3 className="mt-2 font-editorial text-xl font-bold text-slate-900 leading-snug">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedTour(pkg)}
-                            className="text-left hover:text-amber-800 transition-colors cursor-pointer"
-                          >
-                            {pkg.title}
-                          </button>
-                        </h3>
-                        <p className="mt-1 text-xs font-medium text-slate-600">{pkg.region}</p>
-                        <p className="mt-3 text-sm text-slate-600 leading-relaxed">{pkg.summary}</p>
-                      </div>
-                    </div>
-
-                    <div className="px-6 pb-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-4">
+                  <Reveal key={pkg.id} delayMs={(idx % 3) * 70}>
+                    <article className="h-full bg-[#f8f9fa] border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
                       <div>
-                        <span className="block text-[11px] text-slate-500">From (per person)</span>
-                        <span className="font-mono text-base font-medium text-slate-900 tabular-nums">
-                          ₹{pkg.startingPrice.toLocaleString('en-IN')}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTour(pkg)}
+                          className="block w-full aspect-[4/3] overflow-hidden text-left cursor-pointer group"
+                        >
+                          {pkg.image ? (
+                            <SafeImage
+                              src={pkg.image}
+                              alt={pkg.imageAlt}
+                              fallbackTitle={pkg.title}
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <RouteMapCard
+                              stops={pkg.routeStops}
+                              region={pkg.region}
+                              duration={pkg.duration}
+                            />
+                          )}
+                        </button>
+
+                        <div className="p-6">
+                          <p className="text-xs text-slate-500">
+                            {pkg.duration} · {pkg.category}
+                            {pkg.vehicleClass ? ` · ${pkg.vehicleClass}` : ''}
+                          </p>
+                          <h3 className="mt-2 font-editorial text-xl font-bold text-slate-900 leading-snug">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTour(pkg)}
+                              className="text-left hover:text-amber-800 transition-colors cursor-pointer"
+                            >
+                              {pkg.title}
+                            </button>
+                          </h3>
+                          <p className="mt-1 text-xs font-medium text-slate-600">{pkg.region}</p>
+                          <p className="mt-3 text-sm text-slate-600 leading-relaxed">{pkg.summary}</p>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTour(pkg)}
-                        className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 hover:border-slate-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        View Itinerary
-                      </button>
-                    </div>
-                  </article>
-                </Reveal>
+
+                      <div className="px-6 pb-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-4">
+                        <div>
+                          <span className="block text-[11px] text-slate-500">From (per person)</span>
+                          <span className="font-mono text-base font-medium text-slate-900 tabular-nums">
+                            ₹{pkg.startingPrice.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTour(pkg)}
+                          className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-300 hover:border-slate-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          View Itinerary
+                        </button>
+                      </div>
+                    </article>
+                  </Reveal>
                 ))
               )}
             </div>
@@ -689,8 +747,8 @@ export function App() {
                     aria-selected={active}
                     onClick={() => setFleetFilter(category)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${active
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                       }`}
                   >
                     {category}
@@ -707,80 +765,80 @@ export function App() {
               </div>
             ) : (
               filteredFleet.map((vehicle, idx) => (
-              <Reveal key={vehicle.id} delayMs={(idx % 3) * 70}>
-                <article className="h-full bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-4">
-                      <span>{vehicle.category}</span>
-                      <span className="font-mono tabular-nums">{vehicle.seats}</span>
+                <Reveal key={vehicle.id} delayMs={(idx % 3) * 70}>
+                  <article className="h-full bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-slate-500 mb-4">
+                        <span>{vehicle.category}</span>
+                        <span className="font-mono tabular-nums">{vehicle.seats}</span>
+                      </div>
+
+                      {vehicle.image ? (
+                        <div className="overflow-hidden rounded-lg mb-5 bg-[#f8f9fa] aspect-[16/9]">
+                          <SafeImage
+                            src={vehicle.image}
+                            alt={vehicle.name}
+                            fallbackTitle={vehicle.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="py-3 px-2 bg-[#f8f9fa] rounded-lg mb-5">
+                          <VehicleSilhouette type={vehicle.silhouetteType} />
+                        </div>
+                      )}
+
+                      <h4 className="text-lg font-semibold text-slate-900">{vehicle.name}</h4>
+                      <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{vehicle.idealFor}</p>
+
+                      <dl className="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <dt className="text-slate-500">Outstation rate</dt>
+                          <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                            ₹{vehicle.ratePerKm} / km
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <dt className="text-slate-500">
+                            {vehicle.localPackageLabel || 'Local 8 hr / 80 km'}
+                          </dt>
+                          <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                            ₹{vehicle.localPackage8Hr.toLocaleString('en-IN')}
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <dt className="text-slate-500">Driver allowance</dt>
+                          <dd className="font-mono text-slate-700 tabular-nums">
+                            ₹{vehicle.driverAllowancePerDay} / day
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <dt className="text-slate-500">Luggage space</dt>
+                          <dd className="text-slate-700">{vehicle.luggage}</dd>
+                        </div>
+                      </dl>
                     </div>
 
-                    {vehicle.image ? (
-                      <div className="overflow-hidden rounded-lg mb-5 bg-[#f8f9fa] aspect-[16/9]">
-                        <SafeImage
-                          src={vehicle.image}
-                          alt={vehicle.name}
-                          fallbackTitle={vehicle.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="py-3 px-2 bg-[#f8f9fa] rounded-lg mb-5">
-                        <VehicleSilhouette type={vehicle.silhouetteType} />
-                      </div>
-                    )}
-
-                    <h4 className="text-lg font-semibold text-slate-900">{vehicle.name}</h4>
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{vehicle.idealFor}</p>
-
-                    <dl className="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs">
-                      <div className="flex items-center justify-between">
-                        <dt className="text-slate-500">Outstation rate</dt>
-                        <dd className="font-mono font-medium text-slate-900 tabular-nums">
-                          ₹{vehicle.ratePerKm} / km
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <dt className="text-slate-500">
-                          {vehicle.localPackageLabel || 'Local 8 hr / 80 km'}
-                        </dt>
-                        <dd className="font-mono font-medium text-slate-900 tabular-nums">
-                          ₹{vehicle.localPackage8Hr.toLocaleString('en-IN')}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <dt className="text-slate-500">Driver allowance</dt>
-                        <dd className="font-mono text-slate-700 tabular-nums">
-                          ₹{vehicle.driverAllowancePerDay} / day
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <dt className="text-slate-500">Luggage space</dt>
-                        <dd className="text-slate-700">{vehicle.luggage}</dd>
-                      </div>
-                    </dl>
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openBookingWithDraft({
-                          tripType: 'Outstation',
-                          pickup: 'Jaipur',
-                          destination: 'Outstation Rental',
-                          travelDate: '',
-                          vehicleName: vehicle.name,
-                          notes: `Selected ${vehicle.name} at ₹${vehicle.ratePerKm}/km`,
-                        })
-                      }
-                      className="w-full py-2.5 px-4 text-sm font-semibold text-slate-900 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-lg transition-colors duration-150 cursor-pointer"
-                    >
-                      Book {vehicle.name.split(' ')[0]} {vehicle.name.split(' ')[1] || ''}
-                    </button>
-                  </div>
-                </article>
-              </Reveal>
+                    <div className="mt-6 pt-4 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openBookingWithDraft({
+                            tripType: 'Outstation',
+                            pickup: 'Jaipur',
+                            destination: 'Outstation Rental',
+                            travelDate: '',
+                            vehicleName: vehicle.name,
+                            notes: `Selected ${vehicle.name} at ₹${vehicle.ratePerKm}/km`,
+                          })
+                        }
+                        className="w-full py-2.5 px-4 text-sm font-semibold text-slate-900 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-lg transition-colors duration-150 cursor-pointer"
+                      >
+                        Book {vehicle.name.split(' ')[0]} {vehicle.name.split(' ')[1] || ''}
+                      </button>
+                    </div>
+                  </article>
+                </Reveal>
               ))
             )}
           </div>

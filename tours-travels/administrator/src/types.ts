@@ -106,12 +106,21 @@ export interface AdminPackage {
   active: boolean;
 }
 
+export interface ServiceCardContent {
+  number: string;
+  id: string;
+  title: string;
+  description: string;
+  deliverable: string;
+}
+
 export interface SiteContent {
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
   servicesTitle: string;
   servicesDescription: string;
+  serviceCards: ServiceCardContent[];
   packagesTitle: string;
   fleetTitle: string;
   fleetDescription: string;

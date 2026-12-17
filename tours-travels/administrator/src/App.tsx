@@ -703,6 +703,10 @@ export function App() {
     () => ({
       ...DEFAULT_SITE_CONTENT,
       ...(settings.siteContent || {}),
+      serviceCards: DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => ({
+        ...defCard,
+        ...(settings.siteContent?.serviceCards?.[idx] || {}),
+      })),
     }),
     [settings.siteContent]
   );
@@ -716,6 +720,31 @@ export function App() {
         [field]: value,
       },
     }));
+  };
+
+  const handleUpdateServiceCard = (
+    index: number,
+    field: 'title' | 'description' | 'deliverable',
+    value: string
+  ) => {
+    setSettings((prev) => {
+      const existingCards = DEFAULT_SITE_CONTENT.serviceCards.map((defCard, idx) => ({
+        ...defCard,
+        ...(prev.siteContent?.serviceCards?.[idx] || {}),
+      }));
+      existingCards[index] = {
+        ...existingCards[index],
+        [field]: value,
+      };
+      return {
+        ...prev,
+        siteContent: {
+          ...DEFAULT_SITE_CONTENT,
+          ...(prev.siteContent || {}),
+          serviceCards: existingCards,
+        },
+      };
+    });
   };
 
   const handleSaveSiteContent = (e: FormEvent) => {
@@ -2939,6 +2968,63 @@ export function App() {
                     }
                     className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-[#f8f9fa] resize-y"
                   />
+                </div>
+
+                <div className="pt-3 border-t border-slate-200 space-y-4">
+                  <p className="font-mono text-xs font-semibold text-slate-700">
+                    OUR SPECIALITIES — 4 SERVICE CARDS (01 to 04)
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {currentSiteContent.serviceCards.map((card, idx) => (
+                      <div
+                        key={card.id}
+                        className="p-4 rounded-lg border border-slate-200 bg-[#f8f9fa] space-y-3"
+                      >
+                        <p className="font-mono text-xs font-semibold text-amber-800">
+                          Card {card.number}
+                        </p>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Card Title
+                          </label>
+                          <input
+                            type="text"
+                            value={card.title}
+                            onChange={(e) =>
+                              handleUpdateServiceCard(idx, 'title', e.target.value)
+                            }
+                            className="w-full h-9 px-3 text-sm border border-slate-200 rounded-lg bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Card Description
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={card.description}
+                            onChange={(e) =>
+                              handleUpdateServiceCard(idx, 'description', e.target.value)
+                            }
+                            className="w-full p-2.5 text-sm border border-slate-200 rounded-lg bg-white resize-y"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Bottom Highlights (dot-separated)
+                          </label>
+                          <input
+                            type="text"
+                            value={card.deliverable}
+                            onChange={(e) =>
+                              handleUpdateServiceCard(idx, 'deliverable', e.target.value)
+                            }
+                            className="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg bg-white"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
