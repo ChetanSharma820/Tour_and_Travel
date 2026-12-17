@@ -185,6 +185,26 @@ export function App() {
   const [ctMessage, setCtMessage] = useState('');
   const [ctError, setCtError] = useState('');
   const [ctReference, setCtReference] = useState<string | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - window.innerHeight;
+        setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -496,6 +516,11 @@ export function App() {
 
   return (
     <div id="home" className="min-h-screen bg-[#f8f9fa] text-slate-900 flex flex-col">
+      <div
+        aria-hidden="true"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+        className="fixed top-0 left-0 right-0 h-[2.5px] z-50 origin-left bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 transition-transform duration-75"
+      />
       <Header
         brandName={siteContent.brandName}
         onOpenBooking={() => openBookingWithDraft(null)}
@@ -527,7 +552,7 @@ export function App() {
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href="#packages"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-xl shadow-md shadow-slate-900/10 hover:shadow-lg hover:shadow-amber-700/20 transition-all duration-150 whitespace-nowrap shrink-0"
+                      className="btn-shimmer inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 rounded-xl shadow-md shadow-slate-900/10 hover:shadow-lg hover:shadow-amber-700/20 transition-all duration-150 whitespace-nowrap shrink-0"
                     >
                       Explore Tour Packages
                       <ArrowRight className="w-4 h-4" />
@@ -541,7 +566,7 @@ export function App() {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-ring" />
                       Verified Chauffeurs
                     </span>
                     <span className="inline-flex items-center gap-1.5">
@@ -563,7 +588,7 @@ export function App() {
                     alt="Pearl-white luxury touring SUV cruising along a scenic Rajasthan mountain highway at golden hour"
                     fallbackTitle="Chauffeur-Driven India Highway Journeys"
                     priority
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover animate-ken-burns"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 bg-slate-950/55 backdrop-blur-md border border-white/15 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
@@ -957,32 +982,33 @@ export function App() {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-12 border-b border-slate-800">
               {siteContent.stats.map((stat, idx) => (
-                <div key={`${stat.label}-${idx}`}>
-                  <p className="font-mono text-2xl sm:text-3xl font-medium text-white tabular-nums">
-                    {stat.value}
-                  </p>
-                  <p className="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">
-                    {stat.label}
-                  </p>
-                </div>
+                <Reveal key={`${stat.label}-${idx}`} delayMs={idx * 70}>
+                  <div>
+                    <p className="font-mono text-2xl sm:text-3xl font-medium text-white tabular-nums">
+                      {stat.value}
+                    </p>
+                    <p className="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                      {stat.label}
+                    </p>
+                  </div>
+                </Reveal>
               ))}
             </div>
 
             <div className="pt-12">
               <p className="text-xs font-medium text-slate-400 mb-6">Recent Traveller Feedback</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {siteContent.testimonials.map((item) => (
-                  <figure
-                    key={item.id}
-                    className="bg-slate-800/50 backdrop-blur-xs border border-slate-700/70 hover:border-amber-500/40 rounded-2xl p-6 flex flex-col justify-between transition-colors duration-200"
-                  >
-                    <blockquote className="text-sm text-slate-200 leading-relaxed">
-                      “{item.quote}”
-                    </blockquote>
-                    <figcaption className="mt-6 pt-4 border-t border-slate-700/80">
-                      <p className="text-sm font-semibold text-white">{item.name}</p>
-                    </figcaption>
-                  </figure>
+                {siteContent.testimonials.map((item, idx) => (
+                  <Reveal key={item.id} delayMs={idx * 80}>
+                    <figure className="h-full bg-slate-800/50 backdrop-blur-xs border border-slate-700/70 hover:border-amber-500/40 rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1">
+                      <blockquote className="text-sm text-slate-200 leading-relaxed">
+                        “{item.quote}”
+                      </blockquote>
+                      <figcaption className="mt-6 pt-4 border-t border-slate-700/80">
+                        <p className="text-sm font-semibold text-white">{item.name}</p>
+                      </figcaption>
+                    </figure>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -1338,7 +1364,7 @@ export function App() {
         type="button"
         onClick={() => openBookingWithDraft(null)}
         aria-label="Open quick trip quote desk"
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-amber-900/25 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-150 cursor-pointer"
+        className="btn-shimmer animate-float-gentle fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-amber-900/25 hover:shadow-xl hover:scale-[1.04] active:scale-[0.98] transition-all duration-150 cursor-pointer"
       >
         <MessageSquare className="w-4 h-4" />
         <span className="whitespace-nowrap">Quick Quote</span>

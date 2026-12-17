@@ -36,9 +36,14 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-500 ease-out will-change-transform ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      style={{
+        transitionDelay: `${delayMs}ms`,
+        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      className={`transition-all duration-700 will-change-transform ${
+        visible
+          ? 'opacity-100 translate-y-0 scale-100 blur-0'
+          : 'opacity-0 translate-y-6 scale-[0.985] blur-[2px]'
       } ${className}`}
     >
       {children}
